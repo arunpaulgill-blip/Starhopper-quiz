@@ -432,6 +432,161 @@
     }
 
     showScreen("summaryScreen");
+
+    // Sync round + profile to Supabase in background if signed in
+    syncRoundToCloud(earnedStars);
+  }
+
+  // --- Supabase Cloud Sync Helpers ---
+  function setCloudAlerts(errMsg, okMsg) {
+    const errEl = $("cloudAuthError");
+    const okEl = $("cloudAuthSuccess");
+    if (errEl) {
+      errEl.textContent = errMsg || "";
+      errEl.classList.toggle("hidden", !errMsg);
+    }
+    if (okEl) {
+      okEl.textContent = okMsg || "";
+      okEl.classList.toggle("hidden", !okMsg);
+    }
+  }
+
+  function updateCloudButton(sess) {
+    const btn = $("cloudBtn");
+    if (!btn) return;
+    if (sess && sess.user) {
+      btn.textContent = "☁️ Synced";
+      btn.classList.add("cloud-on");
+    } else {
+      btn.textContent = "☁️ Cloud Sync";
+      btn.classList.remove("cloud-on");
+    }
+  }
+
+  async function renderCloudModalState() {
+    if (!window.SupaSync) return;
+    setCloudAlerts("", "");
+    const sess = await window.SupaSync.getCurrentSession();
+    updateCloudButton(sess);
+
+    const isSignedIn = Boolean(sess && sess.user);
+    $("cloudAuthForm").classList.toggle("hidden", isSignedIn);
+    $("cloudConnectedPanel").classList.toggle("hidden", !isSignedIn);
+
+    if (isSignedIn) {
+      $("cloudUserEmail").textContent = sess.user.email || "Family Account";
+      await renderCloudSessions();
+    }
+  }
+
+  async function renderCloudSessions() {
+    const list = $("cloudSessionsList");
+    if (!list) return;
+    list.innerHTML = "<p class='modal-tip'>Loading recent practice rounds...</p>";
+    try {
+      const rows = await window.SupaSync.fetchSessions(8);
+      list.innerHTML = "";
+      if (!rows.length) {
+        const p = document.createElement("p");
+        p.className = "modal-tip";
+        p.textContent = "No synced rounds yet — finish one 5-minute round to see it here!";
+        list.appendChild(p);
+        return;
+      }
+      rows.forEach((r) => {
+        const row = document.createElement("div");
+        row.className = "custom-item";
+        const left = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = `${r.label} `;
+        const detail = document.createElement("span");
+        detail.textContent = `• ${r.first_try_wins} first-try, ${r.solved_with_clue} with clue (+${r.stars_earned} ⭐)`;
+        left.append(strong, detail);
+
+        const dateEl = document.createElement("span");
+        dateEl.className = "section-tag";
+        dateEl.textContent = new Date(r.completed_at).toLocaleDateString();
+
+        row.append(left, dateEl);
+        list.appendChild(row);
+      });
+    } catch (err) {
+      list.innerHTML = "";
+      const p = document.createElement("p");
+      p.className = "modal-tip";
+      p.textContent = "Could not load sessions: " + err.message;
+      list.appendChild(p);
+    }
+  }
+
+  async function syncAllWithCloud() {
+    if (!window.SupaSync) return;
+    const sess = await window.SupaSync.getCurrentSession();
+    updateCloudButton(sess);
+    if (!sess) return;
+
+    try {
+      const remoteProfile = await window.SupaSync.fetchProfile();
+      if (remoteProfile) {
+        state.stars = Math.max(state.stars, remoteProfile.stars || 0);
+        state.roundsDone = Math.max(state.roundsDone, remoteProfile.rounds_done || 0);
+        state.mathRounds = Math.max(state.mathRounds, remoteProfile.math_rounds || 0);
+        state.buddy = remoteProfile.buddy || state.buddy;
+        state.buddyName = remoteProfile.buddy_name || state.buddyName;
+        state.roundSize = remoteProfile.round_size || state.roundSize;
+        const mergedStickers = new Set([
+          ...state.unlockedStickers,
+          ...(Array.isArray(remoteProfile.unlocked_stickers) ? remoteProfile.unlocked_stickers : [])
+        ]);
+        state.unlockedStickers = Array.from(mergedStickers);
+      }
+      await window.SupaSync.upsertProfile(state);
+
+      // Push any local-only custom questions up, then pull canonical cloud list
+      for (const q of state.customQuestions) {
+        if (!q.id) {
+          const inserted = await window.SupaSync.insertQuestion(q);
+          if (inserted && inserted.id) q.id = inserted.id;
+        }
+      }
+      const cloudQs = await window.SupaSync.fetchQuestions();
+      state.customQuestions = cloudQs.map((q) => ({
+        id: q.id,
+        subject: q.subject,
+        topic: q.topic,
+        question: q.question,
+        options: q.options,
+        answer: q.answer,
+        hint: q.hint,
+        explanation: q.explanation
+      }));
+
+      saveState();
+      renderHeaderAndHome();
+      if (!$("parentModal").classList.contains("hidden")) renderCustomList();
+    } catch {
+      // Fail quietly so offline/child play is never disrupted
+    }
+  }
+
+  async function syncRoundToCloud(earnedStars) {
+    if (!window.SupaSync) return;
+    const sess = await window.SupaSync.getCurrentSession();
+    if (!sess) return;
+    try {
+      await window.SupaSync.upsertProfile(state);
+      await window.SupaSync.insertSession({
+        mode: currentRound.mode,
+        subjectKey: String(currentRound.key),
+        label: currentRound.label,
+        totalQuestions: currentRound.questions.length,
+        firstTryWins: currentRound.firstTryWins,
+        solvedWithClue: currentRound.solvedWithClue,
+        starsEarned: earnedStars
+      });
+    } catch {
+      // Ignore transient network failures
+    }
   }
 
   // Times Tables Helper (2 to 10)
@@ -498,11 +653,17 @@
       delBtn.type = "button";
       delBtn.className = "btn-danger-soft";
       delBtn.textContent = "Delete";
-      delBtn.addEventListener("click", () => {
-        state.customQuestions.splice(idx, 1);
+      delBtn.addEventListener("click", async () => {
+        const removed = state.customQuestions.splice(idx, 1)[0];
         saveState();
         renderCustomList();
         renderHeaderAndHome();
+        if (removed && removed.id && window.SupaSync) {
+          const sess = await window.SupaSync.getCurrentSession();
+          if (sess) {
+            window.SupaSync.deleteQuestion(removed.id).catch(() => {});
+          }
+        }
       });
 
       row.append(info, delBtn);
@@ -513,6 +674,7 @@
   function openModal(id) {
     if (id === "tablesModal") renderTablesHelper(2);
     if (id === "parentModal") renderCustomList();
+    if (id === "cloudModal") renderCloudModalState();
     $(id).classList.remove("hidden");
   }
 
@@ -540,6 +702,7 @@
 
     $("tablesBtn").addEventListener("click", () => openModal("tablesModal"));
     $("parentBtn").addEventListener("click", () => openModal("parentModal"));
+    $("cloudBtn").addEventListener("click", () => openModal("cloudModal"));
 
     document.querySelectorAll(".modal-close").forEach((btn) => {
       btn.addEventListener("click", () => closeModal(btn.dataset.close));
@@ -556,6 +719,7 @@
         state.buddyName = btn.dataset.name;
         saveState();
         renderHeaderAndHome();
+        if (window.SupaSync) window.SupaSync.upsertProfile(state).catch(() => {});
       });
     });
 
@@ -564,6 +728,7 @@
         state.roundSize = Number(btn.dataset.size);
         saveState();
         renderHeaderAndHome();
+        if (window.SupaSync) window.SupaSync.upsertProfile(state).catch(() => {});
       });
     });
 
@@ -586,7 +751,7 @@
       }
     });
 
-    $("customForm").addEventListener("submit", (e) => {
+    $("customForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const subject = $("cSubject").value;
       const topic = $("cTag").value.trim() || "School Chapter";
@@ -602,7 +767,7 @@
 
       if (!question || options.some((o) => !o)) return;
 
-      state.customQuestions.push({
+      const newQ = {
         subject,
         topic,
         question,
@@ -610,19 +775,96 @@
         answer,
         hint: hint || "Take a calm guess from what you read in class!",
         explanation: `The correct answer is "${options[answer]}".`
-      });
+      };
+
+      state.customQuestions.unshift(newQ);
       saveState();
       $("customForm").reset();
       renderCustomList();
       renderHeaderAndHome();
+
+      if (window.SupaSync) {
+        try {
+          const sess = await window.SupaSync.getCurrentSession();
+          if (sess) {
+            const inserted = await window.SupaSync.insertQuestion(newQ);
+            if (inserted && inserted.id) {
+              newQ.id = inserted.id;
+              saveState();
+            }
+          }
+        } catch {
+          // Keeps local copy if offline
+        }
+      }
     });
 
-    $("clearCustomBtn").addEventListener("click", () => {
+    $("clearCustomBtn").addEventListener("click", async () => {
+      const toDelete = state.customQuestions.filter((q) => q.id).map((q) => q.id);
       state.customQuestions = [];
       saveState();
       renderCustomList();
       renderHeaderAndHome();
+      if (toDelete.length && window.SupaSync) {
+        const sess = await window.SupaSync.getCurrentSession();
+        if (sess) {
+          Promise.all(toDelete.map((id) => window.SupaSync.deleteQuestion(id))).catch(() => {});
+        }
+      }
     });
+
+    // Cloud Sync Modal Events
+    $("cloudAuthForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setCloudAlerts("", "");
+      const email = $("cloudEmail").value.trim();
+      const password = $("cloudPassword").value;
+      try {
+        await window.SupaSync.signIn(email, password);
+        await syncAllWithCloud();
+        await renderCloudModalState();
+        setCloudAlerts("", "Connected and synced with Supabase!");
+      } catch (err) {
+        setCloudAlerts(err.message, "");
+      }
+    });
+
+    $("cloudSignUpBtn").addEventListener("click", async () => {
+      setCloudAlerts("", "");
+      const email = $("cloudEmail").value.trim();
+      const password = $("cloudPassword").value;
+      if (!email || password.length < 6) {
+        setCloudAlerts("Please enter a valid email and a password of at least 6 characters.", "");
+        return;
+      }
+      try {
+        const res = await window.SupaSync.signUp(email, password);
+        if (res.needsEmailConfirm) {
+          setCloudAlerts("", "Account created! Please check your email to confirm, then click Sign In.");
+        } else {
+          await syncAllWithCloud();
+          await renderCloudModalState();
+          setCloudAlerts("", "Family account created and synced!");
+        }
+      } catch (err) {
+        setCloudAlerts(err.message, "");
+      }
+    });
+
+    $("cloudSyncNowBtn").addEventListener("click", async () => {
+      setCloudAlerts("", "");
+      await syncAllWithCloud();
+      await renderCloudSessions();
+      setCloudAlerts("", "Synced latest stars, questions, and rounds!");
+    });
+
+    $("cloudSignOutBtn").addEventListener("click", async () => {
+      await window.SupaSync.signOut();
+      await renderCloudModalState();
+    });
+
+    // Hydrate from Supabase on startup if already signed in
+    syncAllWithCloud();
   }
 
   document.addEventListener("DOMContentLoaded", init);

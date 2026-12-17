@@ -32,6 +32,9 @@
         <button id="parentBtn" class="btn-pill" type="button" title="Add Custom Chapter Questions">
           ✏️ Add Questions
         </button>
+        <button id="cloudBtn" class="btn-pill" type="button" title="Sync Stars &amp; Questions with Supabase">
+          ☁️ Cloud Sync
+        </button>
       </div>
     </header>
 
@@ -299,8 +302,61 @@
     </div>
   </div>
 
+  <!-- MODAL: Family Cloud Sync (Supabase) -->
+  <div id="cloudModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 id="cloudModalTitle">☁️ Family Cloud Sync (Supabase)</h3>
+        <button class="modal-close" data-close="cloudModal" type="button">✕</button>
+      </div>
+      <p class="modal-tip">
+        Sign in with the same family email on your phone and her tablet so stars, stickers, practice history, and your custom school questions stay synced everywhere!
+      </p>
+
+      <div id="cloudAuthError" class="cloud-alert error hidden"></div>
+      <div id="cloudAuthSuccess" class="cloud-alert success hidden"></div>
+
+      <!-- Signed Out View -->
+      <form id="cloudAuthForm" class="custom-form">
+        <div class="form-row">
+          <label>
+            Family Email
+            <input id="cloudEmail" type="email" required placeholder="e.g., arunpaulgill@gmail.com" />
+          </label>
+          <label>
+            Password
+            <input id="cloudPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" />
+          </label>
+        </div>
+        <div class="cloud-btn-row">
+          <button id="cloudSignInBtn" class="btn-primary" type="submit">Sign In</button>
+          <button id="cloudSignUpBtn" class="btn-soft" type="button">Create Family Account</button>
+        </div>
+      </form>
+
+      <!-- Signed In View -->
+      <div id="cloudConnectedPanel" class="hidden">
+        <div class="cloud-status-bar">
+          <div>
+            <strong>Connected as:</strong> <span id="cloudUserEmail"></span>
+          </div>
+          <div class="cloud-btn-row">
+            <button id="cloudSyncNowBtn" class="btn-soft" type="button">🔄 Sync Now</button>
+            <button id="cloudSignOutBtn" class="btn-danger-soft" type="button">Sign Out</button>
+          </div>
+        </div>
+
+        <div class="custom-list-header">
+          <h4>📊 Recent Calm Practice Rounds</h4>
+        </div>
+        <div id="cloudSessionsList" class="custom-list"></div>
+      </div>
+    </div>
+  </div>
+
   <script src="data.js"></script>
   <script src="mathGenerator.js"></script>
+  <script src="supabaseClient.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

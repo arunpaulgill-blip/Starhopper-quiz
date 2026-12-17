@@ -13,6 +13,7 @@ An interactive, zero-pressure clickable quiz web app built for an 8-year-old in 
   - Skip-counting strips, Hundreds-Tens-Ones (H-T-O) boxes, and fraction bars.
   - Clickable **2–10 Times Tables Helper** accessible anytime.
 - **Subject Quizzes (Std 3 ICSE):** Science, EVS & SST, English, Hindi (हिंदी), Marathi (मराठी), plus **Add Questions (Parent Mode)** to add questions directly from yesterday's school textbook chapter.
+- **Optional Supabase Cloud Sync:** Sign in under **☁️ Cloud Sync** on your phone and her tablet to sync stars, stickers, practice history, and parent-added school questions across devices.
 - **100% Static:** Works offline by opening `index.html`, or hosted free on **GitHub Pages**.
 
 ## Host on GitHub Pages (Free)

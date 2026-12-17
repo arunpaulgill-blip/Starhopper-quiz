@@ -988,6 +988,52 @@ body {
   font-size: 0.9rem;
 }
 
+.cloud-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.cloud-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--mint-soft);
+  border: 2px solid #a7f3d0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+
+.cloud-alert {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.cloud-alert.error {
+  background: var(--rose-soft);
+  border: 1px solid #fecdd3;
+  color: #be123c;
+}
+
+.cloud-alert.success {
+  background: var(--mint-soft);
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.btn-pill.cloud-on {
+  background: var(--mint-soft);
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+
 .hidden {
   display: none !important;
 }
