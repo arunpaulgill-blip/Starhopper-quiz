@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StarHopper — Std 3 ICSE Learning Buddy</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <button id="homeBtn" class="brand" title="Go Home" type="button">
+        <span class="brand-buddy" id="headerBuddy">🐼</span>
+        <div class="brand-text">
+          <span class="brand-title">StarHopper</span>
+          <span class="brand-sub">Std 3 ICSE • Calm Practice</span>
+        </div>
+      </button>
+
+      <div class="top-actions">
+        <div class="pill star-pill" title="Total Stars Earned">
+          <span>⭐</span>
+          <span id="totalStars">0</span>
+        </div>
+        <button id="tablesBtn" class="btn-pill" type="button" title="Open 2 to 10 Times Tables Helper">
+          🔢 Tables Helper
+        </button>
+        <button id="soundBtn" class="btn-pill icon-only" type="button" title="Toggle Sound">
+          🔊
+        </button>
+        <button id="parentBtn" class="btn-pill" type="button" title="Add Custom Chapter Questions">
+          ✏️ Add Questions
+        </button>
+      </div>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <main id="homeScreen" class="screen active">
+      <section class="hero-card">
+        <div class="buddy-picker-row">
+          <span class="buddy-label">Pick your study buddy:</span>
+          <div class="buddy-options" id="buddyOptions">
+            <button class="buddy-chip active" data-buddy="🐼" data-name="Pip" type="button">🐼 Pip</button>
+            <button class="buddy-chip" data-buddy="🐰" data-name="Bella" type="button">🐰 Bella</button>
+            <button class="buddy-chip" data-buddy="🦊" data-name="Coco" type="button">🦊 Coco</button>
+            <button class="buddy-chip" data-buddy="🦁" data-name="Leo" type="button">🦁 Leo</button>
+          </div>
+        </div>
+
+        <h1 class="hero-title" id="heroGreeting">Hi! Ready for a calm 5-minute adventure?</h1>
+        <p class="hero-subtitle">
+          No rushing, no scary timers. If a question feels tricky, tap <strong>Show Hint</strong> or <strong>See Picture</strong> — we solve it together!
+        </p>
+
+        <div class="round-size-row">
+          <span class="setting-label">Questions per round:</span>
+          <div class="segmented" id="roundSizeControl">
+            <button class="seg-btn active" data-size="5" type="button">5 Questions (Quick 5-Min)</button>
+            <button class="seg-btn" data-size="8" type="button">8 Questions</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 1: 5-Min Math Warm-up -->
+      <section class="section-block">
+        <div class="section-header">
+          <h2>1️⃣ Daily 5-Min Math Warm-Up</h2>
+          <span class="section-tag">Visual dots &amp; step-by-step clues included</span>
+        </div>
+        <div class="card-grid three-col">
+          <button class="topic-card math-l1" data-mode="math" data-level="1" type="button">
+            <span class="topic-emoji">🌱</span>
+            <span class="topic-name">Level 1: Gentle Start</span>
+            <span class="topic-desc">2, 5, 10 tables, easy sharing division &amp; skip counting</span>
+          </button>
+
+          <button class="topic-card math-l2" data-mode="math" data-level="2" type="button">
+            <span class="topic-emoji">🌿</span>
+            <span class="topic-name">Level 2: Growing Strong</span>
+            <span class="topic-desc">2–5 &amp; 10 tables, missing numbers, 2–3 digit + / −</span>
+          </button>
+
+          <button class="topic-card math-l3" data-mode="math" data-level="3" type="button">
+            <span class="topic-emoji">🌟</span>
+            <span class="topic-name">Level 3: ICSE Explorer</span>
+            <span class="topic-desc">Word problems, fractions, time, money &amp; 2–9 tables</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 2: Subject of the Day / Yesterday's Quiz -->
+      <section class="section-block">
+        <div class="section-header">
+          <h2>2️⃣ Subject Quiz (Std 3 ICSE)</h2>
+          <span class="section-tag">Great for yesterday's subject 5-min recap!</span>
+        </div>
+        <div class="card-grid">
+          <button class="topic-card subj-science" data-mode="subject" data-subject="science" type="button">
+            <span class="topic-emoji">🔬</span>
+            <span class="topic-name">Science</span>
+            <span class="topic-desc">Plants, animals, body, water, air &amp; solar system</span>
+          </button>
+
+          <button class="topic-card subj-sst" data-mode="subject" data-subject="evssst" type="button">
+            <span class="topic-emoji">🌍</span>
+            <span class="topic-name">EVS &amp; SST</span>
+            <span class="topic-desc">Directions, Earth, helpers, transport &amp; safety</span>
+          </button>
+
+          <button class="topic-card subj-english" data-mode="subject" data-subject="english" type="button">
+            <span class="topic-emoji">📖</span>
+            <span class="topic-name">English</span>
+            <span class="topic-desc">Nouns, verbs, tenses, opposites &amp; short reading</span>
+          </button>
+
+          <button class="topic-card subj-hindi" data-mode="subject" data-subject="hindi" type="button">
+            <span class="topic-emoji">🪔</span>
+            <span class="topic-name">Hindi (हिंदी)</span>
+            <span class="topic-desc">विलोम, समानार्थी, संज्ञा-क्रिया और आसान शब्द</span>
+          </button>
+
+          <button class="topic-card subj-marathi" data-mode="subject" data-subject="marathi" type="button">
+            <span class="topic-emoji">🚩</span>
+            <span class="topic-name">Marathi (मराठी)</span>
+            <span class="topic-desc">विरुद्धार्थी, समानार्थी, नाम-क्रियापद आणि शब्द</span>
+          </button>
+
+          <button class="topic-card subj-custom" data-mode="subject" data-subject="custom" type="button">
+            <span class="topic-emoji">📚</span>
+            <span class="topic-name">My School Chapters</span>
+            <span class="topic-desc" id="customCountLabel">0 parent-added questions</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Sticker Shelf -->
+      <section class="section-block">
+        <div class="section-header">
+          <h2>🏆 Sticker Shelf</h2>
+          <span class="section-tag">Every calm round unlocks stars &amp; stickers</span>
+        </div>
+        <div class="sticker-shelf" id="stickerShelf"></div>
+      </section>
+    </main>
+
+    <!-- QUIZ SCREEN -->
+    <main id="quizScreen" class="screen">
+      <div class="quiz-topbar">
+        <button id="backHomeBtn" class="btn-soft" type="button">← Back</button>
+        <div class="progress-dots" id="progressDots" aria-label="Question progress"></div>
+        <span class="quiz-topic-badge" id="quizTopicBadge">Math</span>
+      </div>
+
+      <article class="question-card">
+        <div class="buddy-speech" id="buddySpeech">
+          <span class="speech-avatar" id="quizBuddyAvatar">🐼</span>
+          <span class="speech-bubble" id="buddyMessage">Take your time! Let's read carefully together.</span>
+        </div>
+
+        <div class="question-meta" id="questionMeta"></div>
+        <h2 class="question-text" id="questionText">Question text goes here</h2>
+
+        <!-- Optional Visual Aid Area (Dots, Fraction Bar, Place Value, or Word Clue) -->
+        <div class="visual-aid-box hidden" id="visualAidBox"></div>
+
+        <!-- Helper Buttons -->
+        <div class="helper-row">
+          <button id="hintBtn" class="btn-helper" type="button">💡 Show Hint</button>
+          <button id="visualBtn" class="btn-helper hidden" type="button">🎨 Show Picture</button>
+        </div>
+
+        <div class="hint-banner hidden" id="hintBanner"></div>
+
+        <!-- 4 Big Clickable Option Cards -->
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <!-- Explanation / Next Footer -->
+        <div class="feedback-footer hidden" id="feedbackFooter">
+          <div class="explanation-box" id="explanationBox"></div>
+          <button id="nextBtn" class="btn-primary" type="button">Next Question →</button>
+        </div>
+      </article>
+    </main>
+
+    <!-- SUMMARY SCREEN -->
+    <main id="summaryScreen" class="screen">
+      <section class="summary-card">
+        <div class="confetti-burst" id="confettiBurst">🎉</div>
+        <div class="summary-buddy" id="summaryBuddy">🐼</div>
+        <h2 class="summary-title" id="summaryTitle">Awesome Effort!</h2>
+        <p class="summary-subtitle" id="summarySubtitle">You finished your calm practice round!</p>
+
+        <div class="summary-stats">
+          <div class="stat-box">
+            <span class="stat-num" id="statFirstTry">0</span>
+            <span class="stat-label">1st Try Wins</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="statWithClue">0</span>
+            <span class="stat-label">Solved With Clue</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="statStars">+0 ⭐</span>
+            <span class="stat-label">Stars Earned</span>
+          </div>
+        </div>
+
+        <div class="unlocked-badge hidden" id="unlockedBadge"></div>
+
+        <div class="summary-actions">
+          <button id="playAgainBtn" class="btn-primary" type="button">Play Another Round 🔁</button>
+          <button id="summaryHomeBtn" class="btn-soft" type="button">Pick Another Subject</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Times Tables Helper (2 to 10) -->
+  <div id="tablesModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tablesModalTitle">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 id="tablesModalTitle">🔢 Friendly Times Tables Helper</h3>
+        <button class="modal-close" data-close="tablesModal" type="button">✕</button>
+      </div>
+      <p class="modal-tip">Tap any number below to see its table and skip-counting pattern! Checking is always okay while learning.</p>
+      <div class="table-tabs" id="tableTabs"></div>
+      <div class="skip-strip" id="skipStrip"></div>
+      <div class="table-grid" id="tableGrid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Parent / Custom Questions -->
+  <div id="parentModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="parentModalTitle">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 id="parentModalTitle">✏️ Add School Chapter Questions (Parent Mode)</h3>
+        <button class="modal-close" data-close="parentModal" type="button">✕</button>
+      </div>
+      <p class="modal-tip">
+        Add 3–5 questions from yesterday's exact ICSE textbook chapter! They save right in this browser and appear in <strong>My School Chapters</strong> (and are mixed into matching subjects if chosen).
+      </p>
+
+      <form id="customForm" class="custom-form">
+        <div class="form-row">
+          <label>
+            Subject
+            <select id="cSubject">
+              <option value="science">Science</option>
+              <option value="evssst">EVS &amp; SST</option>
+              <option value="english">English</option>
+              <option value="hindi">Hindi</option>
+              <option value="marathi">Marathi</option>
+              <option value="math">Math</option>
+            </select>
+          </label>
+          <label>
+            Chapter / Tag (optional)
+            <input id="cTag" type="text" placeholder="e.g., Ch 5: Parts of Plant" />
+          </label>
+        </div>
+
+        <label>
+          Question
+          <input id="cQuestion" type="text" required placeholder="e.g., Which part of the plant makes food?" />
+        </label>
+
+        <div class="form-row two-col">
+          <label>Option A <input id="cOpt0" type="text" required placeholder="e.g., Root" /></label>
+          <label>Option B <input id="cOpt1" type="text" required placeholder="e.g., Leaf" /></label>
+          <label>Option C <input id="cOpt2" type="text" required placeholder="e.g., Stem" /></label>
+          <label>Option D <input id="cOpt3" type="text" required placeholder="e.g., Flower" /></label>
+        </div>
+
+        <div class="form-row">
+          <label>
+            Correct Answer
+            <select id="cAnswer">
+              <option value="0">Option A</option>
+              <option value="1">Option B</option>
+              <option value="2">Option C</option>
+              <option value="3">Option D</option>
+            </select>
+          </label>
+          <label>
+            Gentle Hint (optional)
+            <input id="cHint" type="text" placeholder="e.g., It is green and catches sunlight!" />
+          </label>
+        </div>
+
+        <button class="btn-primary" type="submit">+ Save Question</button>
+      </form>
+
+      <div class="custom-list-header">
+        <h4>Saved School Questions (<span id="savedCustomCount">0</span>)</h4>
+        <button id="clearCustomBtn" class="btn-danger-soft" type="button">Clear All</button>
+      </div>
+      <div id="customList" class="custom-list"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="mathGenerator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
