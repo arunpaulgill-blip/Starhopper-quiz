@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright";
 const root=process.cwd();
-const types={".html":"text/html",".js":"text/javascript",".css":"text/css"};
+const types={".html":"text/html",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css"};
 const server=createServer(async(req,res)=>{
   try{const path=decodeURIComponent((req.url||"/").split("?")[0]).split("/").filter(Boolean).join("/");const file=path||"index.html";const data=await readFile(join(root,file));res.writeHead(200,{"Content-Type":types[extname(file)]||"application/octet-stream"});res.end(data);}
   catch{res.writeHead(404);res.end("Not found");}
@@ -72,3 +72,4 @@ try{
  if(errors.length)throw new Error("Browser runtime errors: "+errors.join(" | "));
  console.log("Browser E2E passed: login, family data load, worksheet generation, A4 print action, separate answer key, and weekly mock test.");
 }finally{await browser.close();server.close();}
+
