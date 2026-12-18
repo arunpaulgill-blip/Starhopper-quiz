@@ -564,8 +564,10 @@
       saveState();
       renderHeaderAndHome();
       if (!$("parentModal").classList.contains("hidden")) renderCustomList();
-    } catch {
-      // Fail quietly so offline/child play is never disrupted
+      return true;
+    } catch (err) {
+      console.error("StarHopper cloud sync failed:", err);
+      throw err;
     }
   }
 
@@ -584,8 +586,9 @@
         solvedWithClue: currentRound.solvedWithClue,
         starsEarned: earnedStars
       });
-    } catch {
-      // Ignore transient network failures
+    } catch (err) {
+      // Keep local progress safe; report the failure for debugging.
+      console.warn("StarHopper could not sync this practice round:", err);
     }
   }
 
@@ -853,9 +856,14 @@
 
     $("cloudSyncNowBtn").addEventListener("click", async () => {
       setCloudAlerts("", "");
-      await syncAllWithCloud();
-      await renderCloudSessions();
-      setCloudAlerts("", "Synced latest stars, questions, and rounds!");
+      try {
+        const synced = await syncAllWithCloud();
+        if (!synced) throw new Error("Please sign in again to sync this family account.");
+        await renderCloudSessions();
+        setCloudAlerts("", "Synced latest stars and questions. Practice history refreshed.");
+      } catch (err) {
+        setCloudAlerts("Sync failed: " + err.message + ". Your practice is still saved on this device.", "");
+      }
     });
 
     $("cloudSignOutBtn").addEventListener("click", async () => {
@@ -863,8 +871,11 @@
       await renderCloudModalState();
     });
 
-    // Hydrate from Supabase on startup if already signed in
-    syncAllWithCloud();
+    // Hydrate from Supabase on startup if already signed in.
+    // A cloud failure must not interrupt offline practice.
+    syncAllWithCloud().catch((err) => {
+      console.warn("StarHopper could not refresh cloud data on startup:", err);
+    });
   }
 
   document.addEventListener("DOMContentLoaded", init);
