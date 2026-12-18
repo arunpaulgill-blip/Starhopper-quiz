@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5ef"><title>StarHopper Family Learning</title>
+<link rel="stylesheet" href="family.css">
+</head>
+<body>
+<div id="authGate" class="auth-gate hidden">
+  <section class="auth-card">
+    <div class="brand-mark">✦</div><p class="eyebrow">STARHOPPER FAMILY</p><h1>Learning grows one small step at a time.</h1>
+    <p class="muted">Sign in with your family account to manage lessons, worksheets and weekly progress.</p>
+    <form id="loginForm" class="stack">
+      <label>Email<input id="loginEmail" type="email" autocomplete="email" required></label>
+      <label>Password<input id="loginPassword" type="password" autocomplete="current-password" minlength="6" required></label>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+    <p id="authMessage" class="notice" role="status"></p>
+    <p class="small">New here? Create your account from the <a href="index.html">student app</a>, then return here. Email verification returns to StarHopper.</p>
+  </section>
+</div>
+<div id="app" class="app hidden">
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><span class="brand-mark">✦</span><span><b>StarHopper</b><small>Family learning space</small></span></a>
+    <div class="profile-mini"><span class="avatar">🐼</span><div><b id="sideStudent">Harleen</b><small>Grade 3 · ICSE</small></div></div>
+    <nav id="nav">
+      <button data-view="overview" class="nav-item active">⌂ <span>Overview</span></button>
+      <button data-view="curriculum" class="nav-item">▤ <span>Lessons & curriculum</span></button>
+      <button data-view="planner" class="nav-item">▦ <span>Weekly plan</span></button>
+      <button data-view="worksheets" class="nav-item">▧ <span>Worksheets & print</span></button>
+      <button data-view="submissions" class="nav-item">⇧ <span>Workbook uploads</span></button>
+      <button data-view="review" class="nav-item">✓ <span>Parent review</span></button>
+      <button data-view="settings" class="nav-item">⚙ <span>Family settings</span></button>
+    </nav>
+    <div class="sidebar-foot"><span class="online-dot"></span> Your learning space is private <button id="signOut" class="text-button">Sign out</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><p class="eyebrow">A GENTLE ROUTINE. REAL PROGRESS.</p><h1 id="viewTitle">Good morning!</h1></div><div class="topbar-right"><span class="date-chip" id="todayLabel"></span><a class="outline-button" href="index.html">Open quiz buddy ↗</a></div></header>
+    <div id="toast" class="toast" role="status"></div>
+    <section id="view-overview" class="view active">
+      <div class="welcome-panel"><div><p class="eyebrow light">THIS WEEK AT A GLANCE</p><h2>Small steps add up.</h2><p id="welcomeText">A calm place to learn, practise and build confidence.</p></div><div class="welcome-art">🌱</div></div>
+      <div class="stat-grid"><article class="stat-card"><span>Current week</span><strong id="statWeek">—</strong><small id="statStatus">Not started</small></article><article class="stat-card"><span>Lessons completed</span><strong id="statLessons">0</strong><small>Learning sessions logged</small></article><article class="stat-card"><span>Topics to revisit</span><strong id="statRevision">0</strong><small>Based on recent practice</small></article><article class="stat-card"><span>Family role</span><strong id="statRole">—</strong><small id="statEmail">Signed in</small></article></div>
+      <div class="section-heading"><div><p class="eyebrow">YOUR ROUTINE</p><h2>Today's learning rhythm</h2></div><button class="outline-button" data-go="planner">View weekly plan</button></div>
+      <div class="routine-grid"><article class="routine-card"><span class="routine-icon">🔢</span><div><b>5 min · Maths warm-up</b><p>Start gently. Build number sense before speed.</p></div></article><article class="routine-card"><span class="routine-icon">📖</span><div><b>20 min · Understand a lesson</b><p>Read, discuss and explain in simple words.</p></div></article><article class="routine-card"><span class="routine-icon">✍️</span><div><b>10 min · Recall & write</b><p>Practise expressing what was learned.</p></div></article></div>
+      <div class="section-heading"><div><p class="eyebrow">NEXT STEP</p><h2>Keep the week moving</h2></div></div>
+      <div class="next-grid"><button class="next-card" data-go="curriculum"><span>01</span><b>Build a lesson</b><small>Add the chapter content from the textbook.</small> <em>Open lessons →</em></button><button class="next-card" data-go="worksheets"><span>02</span><b>Prepare a worksheet</b><small>Create an A4 printable practice sheet.</small><em>Make a worksheet →</em></button><button class="next-card" data-go="submissions"><span>03</span><b>Review workbook photos</b><small>Upload completed work for parent review.</small><em>Open submissions →</em></button></div>
+    </section>
+    <section id="view-curriculum" class="view">
+      <div class="section-heading"><div><p class="eyebrow">LEARN · UNDERSTAND · RECALL</p><h2>Lessons & curriculum</h2><p class="muted">Keep the textbook as the source of truth. Add content topic by topic.</p></div></div>
+      <div class="two-col"><article class="panel"><h3>Curriculum structure</h3><div class="form-grid"><label>Subject<select id="subjectSelect"></select></label><label>Chapter<select id="chapterSelect"></select></label></div><div id="topicList" class="item-list"></div><form id="chapterForm" class="inline-form"><input id="chapterTitle" placeholder="New chapter title" required><button class="primary" type="submit">Add chapter</button></form><form id="topicForm" class="inline-form"><input id="topicTitle" placeholder="New topic / concept" required><button class="secondary" type="submit">Add topic</button></form></article>
+      <article class="panel"><h3>Lesson builder</h3><form id="lessonForm" class="stack"><label>Lesson title<input id="lessonTitle" required placeholder="e.g. Understanding the water cycle"></label><label>Explanation · English<textarea id="lessonEn" rows="4" placeholder="Explain the concept in simple English"></textarea></label><label>Explanation · Mumbai-style Hindi<textarea id="lessonHi" rows="4" placeholder="Bachche ko samajh aaye aisi simple Hindi"></textarea></label><label>Everyday examples<textarea id="lessonExamples" rows="2" placeholder="One example per line"></textarea></label><label>Key vocabulary<textarea id="lessonVocab" rows="2" placeholder="Word — simple meaning"></textarea></label><label>Parent guidance<textarea id="lessonGuidance" rows="2" placeholder="How to explain, prompt and encourage"></textarea></label><label>Source / textbook reference<input id="lessonSource" placeholder="Book, page or photo reference"></label><button class="primary" type="submit">Save lesson</button></form></article></div>
+      <div class="panel lesson-library"><h3>Saved lessons</h3><div id="lessonList" class="item-list empty-state">Choose a topic to see its lessons.</div></div>
+    </section>
+    <section id="view-planner" class="view">
+      <div class="section-heading"><div><p class="eyebrow">MONDAY TO SATURDAY</p><h2>Weekly learning plan</h2><p class="muted">Saturday is the weekly mock test. The next week unlocks only after owner approval.</p></div><button id="createWeek" class="primary">Create next week</button></div>
+      <div class="panel"><div id="weekList" class="week-list"></div></div>
+      <div class="two-col"><article class="panel"><h3>Assign a topic</h3><form id="planForm" class="stack"><label>Week<select id="planWeek"></select></label><label>Topic<select id="planTopic"></select></label><label>Day<select id="planDay"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday · Mock test</option></select></label><label>Activity<select id="planActivity"><option value="lesson">Lesson</option><option value="recall">Oral recall</option><option value="written">Written practice</option><option value="quiz">Quiz</option><option value="mock_test">Weekly mock test</option></select></label><label>Instructions<textarea id="planInstructions" rows="2"></textarea></label><button class="primary" type="submit">Add to week</button></form></article><article class="panel"><h3>Weekly mock test</h3><p>Default coverage is 70% from the current week and 30% from selected previous topics for revision.</p><div class="coverage"><span><b>70%</b><small>Current week</small></span><span><b>30%</b><small>Revision</small></span></div><p class="small muted">Topic performance helps prioritise weaker areas. Mastered topics appear less often, but are not forgotten.</p></article></div>
+    </section>
+    <section id="view-worksheets" class="view">
+      <div class="section-heading"><div><p class="eyebrow">PAPER FIRST, NOT JUST SCREEN TIME</p><h2>Worksheets & print studio</h2><p class="muted">Create clean A4 worksheets with room to write. Print the answer key separately for parents.</p></div></div>
+      <div class="two-col"><article class="panel"><h3>Worksheet details</h3><form id="worksheetForm" class="stack"><label>Worksheet title<input id="wsTitle" value="Weekly Practice Worksheet" required></label><div class="form-grid"><label>Subject<select id="wsSubject"></select></label><label>Topic<select id="wsTopic"></select></label></div><div class="form-grid"><label>Difficulty<select id="wsDifficulty"><option value="1">Gentle start</option><option value="2" selected>Growing confidence</option><option value="3">ICSE challenge</option></select></label><label>Question count<input id="wsCount" type="number" min="1" max="30" value="10"></label></div><label>Instructions<input id="wsInstructions" value="Read each question carefully. Take your time."></label><button class="primary" type="submit">Generate printable worksheet</button></form></article><article class="panel"><h3>Add a question to the bank</h3><form id="questionForm" class="stack"><label>Question<textarea id="qPrompt" rows="2" required></textarea></label><label>Question type<select id="qType"><option value="short_answer">Write the answer</option><option value="multiple_choice">Multiple choice</option><option value="fill_blank">Fill in the blank</option><option value="true_false">True or false</option></select></label><label>Options (one per line, for MCQ)<textarea id="qOptions" rows="3"></textarea></label><label>Expected answer<input id="qAnswer" required></label><label>Hint<input id="qHint"></label><label>Explanation<input id="qExplanation"></label><label>Marks<input id="qMarks" type="number" min="0.5" step="0.5" value="1"></label><button class="secondary" type="submit">Save question</button></form></article></div>
+      <div id="printPreview" class="panel print-preview hidden"><div class="preview-actions"><div><h3>Print preview</h3><p class="small muted">Use the buttons to print the student worksheet or parent answer key.</p></div><div class="button-row"><button id="printWorksheet" class="primary">Print worksheet</button><button id="printAnswers" class="secondary">Print answer key</button></div></div><div id="paperPreview"></div></div>
+    </section>
+    <section id="view-submissions" class="view">
+      <div class="section-heading"><div><p class="eyebrow">WORKBOOK PHOTOS & WEEKLY HAND-IN</p><h2>Workbook uploads</h2><p class="muted">Take clear photos of completed pages and submit them for review.</p></div></div>
+      <div class="two-col"><article class="panel"><h3>Upload completed work</h3><form id="uploadForm" class="stack"><label>Week<select id="uploadWeek"></select></label><label>Photos (JPG, PNG or WebP)<input id="uploadFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label><label>Message for parent<textarea id="uploadMessage" rows="3" placeholder="Anything to tell Dad about this week's work?"></textarea></label><button class="primary" type="submit">Upload & submit week</button><p class="small muted">Each image can be up to 5 MB. Uploads are private to this family.</p></form></article><article class="panel"><h3>Submission history</h3><div id="submissionList" class="item-list empty-state">No submissions yet.</div></article></div>
+    </section>
+    <section id="view-review" class="view">
+      <div class="section-heading"><div><p class="eyebrow">OWNER REVIEW & APPROVAL</p><h2>Parent review</h2><p class="muted">The family owner gives the final approval before the next week unlocks.</p></div></div>
+      <div id="reviewNotice" class="notice"></div><div id="reviewList" class="review-list"></div>
+    </section>
+    <section id="view-settings" class="view">
+      <div class="section-heading"><div><p class="eyebrow">FAMILY SPACE</p><h2>Family settings</h2></div></div>
+      <div class="two-col"><article class="panel"><h3>Family & student</h3><p id="familyInfo" class="muted"></p><form id="studentForm" class="stack"><label>Student name<input id="studentName" value="Harleen" required></label><label>Grade<input value="Grade 3" disabled></label><label>Board<input value="ICSE" disabled></label><button class="primary" type="submit">Save student profile</button></form></article><article class="panel"><h3>Invite a parent</h3><p class="small muted">Add a parent using their verified StarHopper account email. They must verify their email before joining.</p><form id="inviteForm" class="stack"><label>Parent email<input id="parentEmail" type="email" placeholder="parent@example.com" required></label><button class="secondary" type="submit">Add parent</button></form><div id="memberList" class="item-list"></div><div class="notice">Only the family owner can approve a week. Parent members can upload work and add learning content.</div></article></div>
+    </section>
+    <footer class="footer">StarHopper · Calm practice, clear progress · <span id="footerEmail"></span></footer>
+  </main>
+</div>
+<div id="printRoot" class="print-root"></div>
+<script src="supabaseClient.js"></script><script src="family.js"></script>
+</body></html>
