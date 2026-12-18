@@ -121,7 +121,7 @@
   }
 
   async function signUp(email, password) {
-    const data = await authRequest("/auth/v1/signup", { email, password });
+    const redirectTo = `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, "auth.html")}`;\n    const data = await authRequest("/auth/v1/signup", { email, password, options: { emailRedirectTo: redirectTo } });
     const sess = normalizeSession(data);
     if (sess) saveSession(sess);
     return { session: sess, needsEmailConfirm: !sess };
