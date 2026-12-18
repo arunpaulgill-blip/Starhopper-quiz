@@ -1,22 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Confirming StarHopper account</title><link rel="stylesheet" href="family.css"></head><body><main class="auth-gate"><section class="auth-card"><div class="brand-mark">✦</div><p class="eyebrow">STARHOPPER ACCOUNT</p><h1 id="title">Checking your confirmation…</h1><p id="message" class="muted">Please keep this page open for a moment.</p><p id="action"></p></section></main><script>
 (async()=>{
- const $=id=>document.getElementById(id);
- const API="https://nsknbqvkfeetiiiforqw.supabase.co";
- const KEY="sb_publishable_Wy1eosnJpVzCI91ptpu0fA_CoRsYoWC";
- const params=new URLSearchParams(location.hash.slice(1));
- const query=new URLSearchParams(location.search);
- const error=params.get("error_description")||query.get("error_description")||query.get("error");
+ const $=id=>document.getElementById(id),API="https://nsknbqvkfeetiiiforqw.supabase.co",KEY="sb_publishable_Wy1eosnJpVzCI91ptpu0fA_CoRsYoWC";
+ const p=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search),error=p.get("error_description")||q.get("error_description")||q.get("error");
  if(error){$("title").textContent="We couldn't confirm this link";$("message").textContent=error;$("action").innerHTML='<a href="index.html">Return to StarHopper</a>';return;}
- const access=params.get("access_token"),refresh=params.get("refresh_token"),expires=Number(params.get("expires_in")||3600);
- if(!access){$("title").textContent="Confirmation link received";$("message").textContent="If the email link has already been used, sign in normally. Otherwise request a fresh confirmation email from StarHopper.";$("action").innerHTML='<a href="index.html">Return to StarHopper</a>';return;}
- try{
-  const r=await fetch(API+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+access}});
-  const user=await r.json();if(!r.ok)throw new Error(user.message||"The confirmation session could not be verified.");
-  localStorage.setItem("starhopper_supa_session_v1",JSON.stringify({access_token:access,refresh_token:refresh,expires_at:Date.now()+expires*1000,user}));
-  $("title").textContent="Email confirmed. You're all set!";
-  $("message").textContent="Your StarHopper account is verified. You can now open the family learning space.";
-  $("action").innerHTML='<a class="primary" style="display:inline-block;margin-top:12px" href="family.html">Open family portal →</a>';
-  setTimeout(()=>location.replace("family.html"),1200);
- }catch(e){$("title").textContent="Confirmation needs another try";$("message").textContent=e.message;$("action").innerHTML='<a href="index.html">Return to StarHopper</a>';}
+ const access=p.get("access_token"),refresh=p.get("refresh_token"),expires=Number(p.get("expires_in")||3600);
+ if(!access){$("title").textContent="Confirmation link received";$("message").textContent="If the link has already been used, sign in normally. Otherwise request a fresh confirmation email.";$("action").innerHTML='<a href="index.html">Return to StarHopper</a>';return;}
+ try{const r=await fetch(API+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+access}});const user=await r.json();if(!r.ok)throw new Error(user.message||"The confirmation session could not be verified.");localStorage.setItem("starhopper_supa_session_v1",JSON.stringify({access_token:access,refresh_token:refresh,expires_at:Date.now()+expires*1000,user}));$("title").textContent="Email confirmed. You're all set!";$("message").textContent="Your StarHopper account is verified. You can now open the family learning space.";$("action").innerHTML='<a class="primary" style="display:inline-block;margin-top:12px" href="family.html">Open family portal →</a>';setTimeout(()=>location.replace("family.html"),1200);}catch(e){$("title").textContent="Confirmation needs another try";$("message").textContent=e.message;$("action").innerHTML='<a href="index.html">Return to StarHopper</a>';}
 })();
 </script></body></html>
