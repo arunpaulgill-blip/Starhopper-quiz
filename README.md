@@ -14,7 +14,16 @@ An interactive, zero-pressure clickable quiz web app built for an 8-year-old in 
   - Clickable **2–10 Times Tables Helper** accessible anytime.
 - **Subject Quizzes (Std 3 ICSE):** Science, EVS & SST, English, Hindi (हिंदी), Marathi (मराठी), plus **Add Questions (Parent Mode)** to add questions directly from yesterday's school textbook chapter.
 - **Optional Supabase Cloud Sync:** Sign in under **☁️ Cloud Sync** on your phone and her tablet to sync stars, stickers, practice history, and parent-added school questions across devices.
+- **Parent Control Centre:** Set the official start date, build a flexible timetable, upload source pages, worksheets, question papers and private answer sheets, review workbook submissions, and approve each week manually.
+- **Student Learning Centre:** Open short English and everyday Mumbai-style Hindi lessons, oral questions and independent practice. The student page requests question papers and worksheets only; it does not request answer sheets.
+- **Adaptive practice:** Begin at Easy, use gentle hints and retries, move up after two independent correct answers, and return to easier questions or a parent-selected prerequisite after repeated difficulty.
 - **100% Static:** Works offline by opening `index.html`, or hosted free on **GitHub Pages**.
+
+Lesson text and the Hindi parent guide are entered by the family from uploaded textbook pages. The app does not invent lesson content or generate a final question bank.
+
+The additional centre pages are `family.html` and `learning.html`; their styles and scripts are in `family.css`, `learning.css`, `family.js`, `learning.js`, and `learningRules.mjs`. Database changes are additive migrations under `supabase/migrations/`.
+
+Run the dependency-free checks with `node smoke-test.mjs` and `node learning-rules.test.mjs`. The browser end-to-end check uses Playwright, as configured in the existing GitHub Actions workflow.
 
 ## Host on GitHub Pages (Free)
 1. Create a new repository on GitHub (for example, `starhopper-quiz`).
@@ -31,3 +40,4 @@ An interactive, zero-pressure clickable quiz web app built for an 8-year-old in 
    - Under **Build and deployment -> Source**, choose **Deploy from a branch**.
    - Select **main** and **/ (root)**, then click **Save**.
 4. In ~1 minute, your live link will appear at `https://YOUR_USERNAME.github.io/starhopper-quiz/`, ready for any tablet, phone, or laptop!
+
