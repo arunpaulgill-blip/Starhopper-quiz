@@ -1,0 +1,43 @@
+*{box-sizing:border-box}
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#28362f;background:#f7f5ef;font-synthesis:none}
+body{margin:0;min-height:100vh}
+a{color:#386755}
+.learning-header{max-width:1060px;margin:auto;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.learning-header nav{display:flex;gap:16px;font-size:.92rem}
+.learning-header a{text-decoration:none}
+.brand{font-weight:750;display:flex;gap:8px;align-items:center}
+.learning-main{max-width:960px;margin:0 auto;padding:14px 20px 40px}
+.intro{padding:22px 0 12px}
+.eyebrow{letter-spacing:.12em;font-size:.74rem;font-weight:750;color:#4c8068}
+h1{font-size:clamp(1.9rem,5vw,2.7rem);margin:.35rem 0}
+.intro p:last-child{max-width:620px;line-height:1.6;color:#56645c}
+.plan-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 20px}
+.plan-summary>div,.activity-card,.lesson-panel,.practice-panel,.help-card{background:#fff;border:1px solid #e6e5dc;border-radius:16px;padding:16px}
+.plan-summary span,.plan-summary strong{display:block}
+.plan-summary span{font-size:.8rem;color:#65746b}
+.plan-summary strong{margin-top:5px}
+.activity-list{display:grid;gap:12px}
+.activity-card{display:grid;gap:12px}
+.activity-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.activity-top h2{font-size:1.05rem;margin:0}
+.activity-meta,.muted{color:#65746b;font-size:.9rem}
+.status{border-radius:99px;padding:4px 10px;background:#edf2ed;font-size:.78rem;white-space:nowrap}
+.status.completed{background:#e3f3e7;color:#23613c}.status.missed{background:#fff1e7;color:#905631}
+.actions{display:flex;flex-wrap:wrap;gap:9px}
+button,.button{border:0;border-radius:10px;padding:11px 15px;background:#346d55;color:#fff;font:inherit;font-weight:650;text-decoration:none;cursor:pointer}
+button.secondary{background:#e8f0e9;color:#285640}
+button:disabled{opacity:.55;cursor:not-allowed}
+.lesson-panel,.practice-panel{margin-top:16px;line-height:1.6}
+.lesson-panel h2,.practice-panel h2{margin-top:0}
+.lesson-section{padding:12px 0;border-top:1px solid #eee}
+.lesson-section h3{margin:0 0 6px;font-size:.95rem}
+.lesson-section p{white-space:pre-wrap;margin:4px 0}
+.lesson-section ul{margin:6px 0;padding-left:22px}
+.practice-question{padding:14px;background:#f4f7f2;border-radius:12px;margin:10px 0}
+.answer-row{display:flex;gap:8px;flex-wrap:wrap}
+.answer-row input{flex:1;min-width:180px;border:1px solid #ccd7ce;border-radius:9px;padding:11px;font:inherit}
+.notice{padding:12px 14px;border-radius:12px;background:#eaf1eb;line-height:1.5}
+.help-card{margin-top:16px}
+.learning-footer{text-align:center;color:#65746b;font-size:.85rem;padding:22px}
+.hidden{display:none!important}
+@media(max-width:640px){.learning-header{align-items:flex-start}.learning-header nav{gap:9px;flex-wrap:wrap;justify-content:flex-end}.learning-main{padding:8px 14px 28px}.plan-summary{grid-template-columns:1fr 1fr}.plan-summary>div:last-child{grid-column:1/-1}.activity-top{align-items:flex-start}.answer-row input{min-width:100%}}
