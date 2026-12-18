@@ -19,7 +19,7 @@ jobs:
           node --check app.js
           node --check supabaseClient.js
           node --check family.js
-      - name: Check portal DOM wiring and print requirements
+      - name: Install browser test runner\n        run: |\n          npm install --no-save playwright\n          npx playwright install --with-deps chromium\n      - name: Run browser end-to-end tests\n        run: node e2e-test.mjs\n      - name: Check portal DOM wiring and print requirements
         run: node smoke-test.mjs
       - name: Check required app files and printable worksheet support
         run: |
