@@ -1,0 +1,30 @@
+name: StarHopper release checks
+on:
+  push:
+    branches:
+      - release/starhopper-family-platform
+  pull_request:
+    branches:
+      - main
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check supabaseClient.js
+          node --check family.js
+      - name: Check required app files and printable worksheet support
+        run: |
+          test -s index.html
+          test -s family.html
+          test -s family.css
+          test -s auth.html
+          grep -q 'size:A4' family.css
+          grep -q 'printWorksheet' family.html
+          grep -q 'starhopper_supa_session_v1' auth.html
