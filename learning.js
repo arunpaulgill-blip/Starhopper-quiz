@@ -49,13 +49,20 @@ function localDate() {
 
 function render() {
   const week = currentWeek();
+  const calendarSaved = Boolean(model.settings?.official_start_date);
   $("studentName").textContent = model.student.name;
-  $("weekLabel").textContent = week ? `Week ${week.week_number}` : "Not started";
-  $("planState").textContent = model.settings?.plan_paused ? "Paused" : (week?.status || "Waiting for the parent");
+  $("weekLabel").textContent = week ? `Week ${week.week_number}` : (calendarSaved ? "Week 1 pending" : "Not started");
+  $("planState").textContent = model.settings?.plan_paused ? "Paused" : (week?.status || (calendarSaved ? "Calendar set · Week 1 pending" : "Waiting for the parent"));
   const planItems = model.plan.filter((item) => !week || item.week_id === week.id);
+  let emptyMessage = "No activities are scheduled yet. Ask your parent to choose the start date and add a lesson from the textbook.";
+  if (!week && calendarSaved) {
+    emptyMessage = model.topics.length
+      ? "Your study dates are saved. Your parent still needs to create Week 1 in the Parent Centre."
+      : "Your study dates are saved. Your parent needs to add a textbook chapter and topic, then create Week 1 in the Parent Centre.";
+  }
   $("activityList").innerHTML = planItems.length
     ? planItems.sort((a,b) => String(a.scheduled_on || "").localeCompare(String(b.scheduled_on || ""))).map(renderActivity).join("")
-    : '<article class="activity-card"><b>No activities are scheduled yet.</b><span class="muted">Ask your parent to choose the start date and add a lesson from the textbook.</span></article>';
+    : '<article class="activity-card"><b>No activities are scheduled yet.</b><span class="muted">' + esc(emptyMessage) + '</span></article>';
   document.querySelectorAll("[data-start]").forEach((button) => button.addEventListener("click", () => startActivity(button.dataset.start)));
   renderPapers();
 }
