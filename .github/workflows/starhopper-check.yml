@@ -19,7 +19,9 @@ jobs:
           node --check app.js
           node --check supabaseClient.js
           node --check family.js
-      - name: Check portal DOM wiring and print requirements\n        run: node smoke-test.mjs\n      - name: Check required app files and printable worksheet support
+      - name: Check portal DOM wiring and print requirements
+        run: node smoke-test.mjs
+      - name: Check required app files and printable worksheet support
         run: |
           test -s index.html
           test -s family.html
