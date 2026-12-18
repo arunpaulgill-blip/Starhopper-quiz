@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 const root=process.cwd();
 const types={".html":"text/html",".js":"text/javascript",".css":"text/css"};
 const server=createServer(async(req,res)=>{
-  try{const path=normalize(decodeURIComponent((req.url||"/").split("?")[0])).replace(/^\\/+/, "");const file=path||"index.html";const data=await readFile(join(root,file));res.writeHead(200,{"Content-Type":types[extname(file)]||"application/octet-stream"});res.end(data);}
+  try{const path=decodeURIComponent((req.url||"/").split("?")[0]).split("/").filter(Boolean).join("/");const file=path||"index.html";const data=await readFile(join(root,file));res.writeHead(200,{"Content-Type":types[extname(file)]||"application/octet-stream"});res.end(data);}
   catch{res.writeHead(404);res.end("Not found");}
 });
 await new Promise(resolve=>server.listen(4173,"127.0.0.1",resolve));
