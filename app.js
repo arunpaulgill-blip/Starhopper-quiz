@@ -455,10 +455,12 @@
     const btn = $("cloudBtn");
     if (!btn) return;
     if (sess && sess.user) {
-      btn.textContent = "☁️ Synced";
+      btn.textContent = "☁️ Connected";
+      btn.title = "Family account connected. Click to view cloud sync status.";
       btn.classList.add("cloud-on");
     } else {
       btn.textContent = "☁️ Cloud Sync";
+      btn.title = "Sync Stars & Questions with Supabase";
       btn.classList.remove("cloud-on");
     }
   }
@@ -822,13 +824,34 @@
       setCloudAlerts("", "");
       const email = $("cloudEmail").value.trim();
       const password = $("cloudPassword").value;
+      const button = $("cloudSignInBtn");
+      let signedIn = false;
+      button.disabled = true;
+      button.textContent = "Signing in…";
       try {
-        await window.SupaSync.signIn(email, password);
-        await syncAllWithCloud();
-        await renderCloudModalState();
-        setCloudAlerts("", "Connected and synced with Supabase!");
+        const sess = await window.SupaSync.signIn(email, password);
+        signedIn = Boolean(sess && sess.user);
+        updateCloudButton(sess);
+        $("cloudUserEmail").textContent = sess?.user?.email || email;
+        $("cloudPassword").value = "";
+        $("cloudAuthForm").classList.add("hidden");
+        $("cloudConnectedPanel").classList.remove("hidden");
+        setCloudAlerts("", "Signed in. Syncing your family data…");
+
+        const synced = await syncAllWithCloud();
+        if (!synced) throw new Error("Please sign in again to sync this family account.");
+        await renderCloudSessions();
+        setCloudAlerts("", "Signed in and synced. This window will close shortly.");
+        window.setTimeout(() => closeModal("cloudModal"), 1800);
       } catch (err) {
-        setCloudAlerts(err.message, "");
+        if (signedIn) {
+          setCloudAlerts("Signed in, but cloud sync failed: " + (err.message || "Please try again.") + " Your account remains connected. Use Sync Now to retry.", "");
+        } else {
+          setCloudAlerts(err.message || "Could not sign in. Please check your email and password.", "");
+        }
+      } finally {
+        button.disabled = false;
+        button.textContent = "Sign In";
       }
     });
 

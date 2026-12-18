@@ -76,7 +76,13 @@ import { availableStudyWeeks, studyWeekRange, dateForStudyDay } from "./learning
     $("examPeriodEnd").disabled=state.role!=="owner";
     $("pausePlan").disabled=state.role!=="owner";
     $("scheduleForm").querySelector('button[type="submit"]').disabled=state.role!=="owner";
-    $("scheduleProgress").textContent=setting?.plan_paused?"The learning plan is paused. Resume it when ready.":weeks?(created<weeks?"Week "+(created+1)+" of "+weeks+" can be prepared next. The next week stays locked until owner approval.":"All "+weeks+" study weeks are scheduled."):"Set the learning calendar before creating a week.";
+    let setupMessage="Set the learning calendar before creating a week.";
+    if(setting?.plan_paused) setupMessage="The learning plan is paused. Resume it when ready.";
+    else if(setting&&!weeks) setupMessage="Choose an exam-period date on or after the official start date.";
+    else if(setting&&!state.topics.length&&created<weeks) setupMessage="Your dates are saved. Open Lessons & curriculum, add a textbook chapter and topic, then create Week "+(created+1)+" here.";
+    else if(setting&&created<weeks) setupMessage="Week "+(created+1)+" of "+weeks+" is ready to create. The next week stays locked until owner approval.";
+    else if(setting) setupMessage="All "+weeks+" study weeks are scheduled.";
+    $("scheduleProgress").textContent=setupMessage;
     fillSelect("subjectSelect",state.subjects,"id","name");
     fillSelect("wsSubject",state.subjects,"id","name");
     fillSelect("planWeek",state.weeks,"id",w=>"Week "+w.week_number+" · "+w.status);
@@ -87,8 +93,8 @@ import { availableStudyWeeks, studyWeekRange, dateForStudyDay } from "./learning
     $("reviewNotice").textContent=state.role==="owner"?"You are the family owner. Only your account can approve a week.":"You can upload workbook pages and view feedback. Final weekly approval is reserved for the family owner.";
     $("createWeek").classList.toggle("hidden",state.role!=="owner");
     const previous=state.weeks.find(w=>w.week_number===created);
-    $("createWeek").disabled=state.role!=="owner"||Boolean(setting?.plan_paused)||!setting||(created>0&&previous?.status!=="approved")||created>=weeks;
-    $("createWeek").textContent=created>=weeks&&weeks?"All "+weeks+" study weeks scheduled":"Create week "+(created+1);
+    $("createWeek").disabled=state.role!=="owner"||Boolean(setting?.plan_paused)||!setting||(created>0&&previous?.status!=="approved")||created>=weeks||!state.topics.length;
+    $("createWeek").textContent=created>=weeks&&weeks?"All "+weeks+" study weeks scheduled":!setting?"Save calendar first":!state.topics.length?"Add a textbook topic first":"Create week "+(created+1);
   }
   function fillSelect(id,items,key,label){const el=$(id);if(!el)return;const old=el.value;el.innerHTML=items.map(x=>'<option value="'+esc(x[key])+'">'+esc(typeof label==="function"?label(x):x[label])+'</option>').join("");if(items.some(x=>String(x[key])===old))el.value=old}
   function fillTopics(){const s=$("subjectSelect")?.value;const chapters=state.chapters.filter(c=>c.subject_id===s);fillSelect("chapterSelect",chapters,"id","title");const topics=state.topics.filter(t=>chapters.some(c=>c.id===t.chapter_id));fillSelect("planTopic",topics,"id","title");fillSelect("wsTopic",topics,"id","title");const pre=$("topicPrerequisite");if(pre){const old=pre.value;pre.innerHTML='<option value="">No prerequisite</option>'+state.topics.filter(t=>t.id!==state.activeTopic).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title)+'</option>').join("");if([...pre.options].some(o=>o.value===old))pre.value=old}}
