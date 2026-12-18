@@ -4,3 +4,13 @@
 @media(max-width:1100px){.sidebar{width:220px}.main{margin-left:220px}.stat-grid{grid-template-columns:repeat(2,1fr)}.routine-grid,.next-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.sidebar{position:static;width:auto;height:auto;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 4px 10px}.profile-mini{display:none}nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:2px}.nav-item{white-space:nowrap;padding:9px 10px}.nav-item span{font-size:11px}.sidebar-foot{display:none}.main{margin:0;padding:20px 15px}.topbar{align-items:flex-start;gap:12px}.topbar-right{flex-direction:column;align-items:flex-end}.date-chip{display:none}.welcome-panel{padding:22px}.welcome-panel h2{font-size:24px}.welcome-art{font-size:48px}.stat-grid{gap:9px}.stat-card{padding:13px}.stat-card strong{font-size:22px}.routine-grid,.next-grid,.two-col{grid-template-columns:1fr}.section-heading{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.preview-actions{align-items:flex-start;flex-direction:column}.paper{padding:20px;margin:8px auto}.button-row{width:100%}.button-row button{flex:1}}
 @media print{@page{size:A4;margin:16mm 15mm 17mm}body{background:#fff!important}.sidebar,.main,.auth-gate{display:none!important}.print-root{display:block!important}.paper{border:0;box-shadow:none;max-width:none;margin:0;padding:0;min-height:260mm}.paper .question{break-inside:avoid}.paper .answer-space{height:55px}.paper.answer-key .answer-space{display:none}.paper.answer-key .answer{font-weight:700;margin-top:6px}.paper .footer-line{position:fixed;bottom:0;left:0;right:0}}
+.plan-item{align-items:flex-start;gap:14px}
+.plan-actions{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.plan-actions label{font-size:11px;color:var(--muted);display:grid;gap:4px}
+.plan-actions input[type=date]{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px;max-width:150px}
+.plan-actions button{white-space:nowrap}
+.check-label{display:flex!important;align-items:center;gap:8px}
+.check-label input{width:auto}
+.review-history{border-left:3px solid #dce9df;padding-left:10px;margin:10px 0}
+@media(max-width:600px){.plan-item{display:block}.plan-actions{justify-content:flex-start;margin-top:10px}.plan-actions label{width:calc(50% - 6px)}}
+

@@ -223,6 +223,87 @@
     return Array.isArray(rows) ? rows : [];
   }
 
+  async function fetchLearningCentre() {
+    const memberships = await rest("starhopper_family_members?select=family_id&limit=1");
+    if (!Array.isArray(memberships) || !memberships.length) return null;
+    const familyId = memberships[0].family_id;
+    const [students, weeks, plan, subjects, chapters, topics, lessons, performance, settings] = await Promise.all([
+      rest("starhopper_students?select=id,name,grade,board,family_id&family_id=eq." + encodeURIComponent(familyId) + "&active=eq.true&limit=1"),
+      rest("starhopper_learning_weeks?select=id,week_number,starts_on,ends_on,status,student_id&family_id=eq." + encodeURIComponent(familyId) + "&order=week_number"),
+      rest("starhopper_weekly_plan?select=id,week_id,topic_id,day_of_week,activity_type,instructions,duration_minutes,scheduled_on,status,display_order&family_id=eq." + encodeURIComponent(familyId) + "&order=scheduled_on,display_order"),
+      rest("starhopper_subjects?select=id,name,display_order&family_id=eq." + encodeURIComponent(familyId) + "&order=display_order"),
+      rest("starhopper_chapters?select=id,subject_id,title,display_order&family_id=eq." + encodeURIComponent(familyId) + "&order=display_order"),
+      rest("starhopper_topics?select=id,chapter_id,title,learning_objective,prerequisite_topic_id,display_order&family_id=eq." + encodeURIComponent(familyId) + "&order=display_order"),
+      rest("starhopper_lessons?select=id,topic_id,title,learning_objective,explanation_en,explanation_hi,examples,vocabulary,oral_questions,independent_practice&family_id=eq." + encodeURIComponent(familyId) + "&order=created_at.desc"),
+      rest("starhopper_topic_performance?select=id,topic_id,attempts,correct,needs_revision,mastery_level,current_difficulty,independent_correct_streak,consecutive_incorrect&family_id=eq." + encodeURIComponent(familyId)),
+      rest("starhopper_learning_settings?select=official_start_date,exam_period_end,plan_paused&family_id=eq." + encodeURIComponent(familyId) + "&limit=1")
+    ]);
+    return {
+      familyId,
+      student: students?.[0] || null,
+      weeks: Array.isArray(weeks) ? weeks : [],
+      plan: Array.isArray(plan) ? plan : [],
+      subjects: Array.isArray(subjects) ? subjects : [],
+      chapters: Array.isArray(chapters) ? chapters : [],
+      topics: Array.isArray(topics) ? topics : [],
+      lessons: Array.isArray(lessons) ? lessons : [],
+      performance: Array.isArray(performance) ? performance : [],
+      settings: settings?.[0] || null
+    };
+  }
+
+  async function fetchTopicQuestions(topicId) {
+    const memberships = await rest("starhopper_family_members?select=family_id&limit=1");
+    if (!Array.isArray(memberships) || !memberships.length) return [];
+    const familyId = encodeURIComponent(memberships[0].family_id);
+    const rows = await rest("starhopper_question_bank?select=id,topic_id,question_type,prompt,options,expected_answer,hint,explanation,difficulty,active&family_id=eq." + familyId + "&topic_id=eq." + encodeURIComponent(topicId) + "&active=eq.true&order=difficulty,created_at");
+    return Array.isArray(rows) ? rows : [];
+  }
+
+  async function completeLearningActivity(planItemId, childReflection = "") {
+    return rest("rpc/starhopper_complete_activity", {
+      method: "POST",
+      body: { p_plan_item_id: planItemId, p_child_reflection: childReflection }
+    });
+  }
+
+  async function recordTopicAttempt(attempt) {
+    return rest("rpc/starhopper_record_topic_attempt", {
+      method: "POST",
+      body: {
+        p_family_id: attempt.familyId,
+        p_student_id: attempt.studentId,
+        p_topic_id: attempt.topicId,
+        p_question_id: attempt.questionId,
+        p_is_correct: Boolean(attempt.isCorrect),
+        p_hint_used: Boolean(attempt.hintUsed)
+      }
+    });
+  }
+
+  async function fetchStudentPapers(studentId) {
+    const memberships = await rest("starhopper_family_members?select=family_id&limit=1");
+    if (!Array.isArray(memberships) || !memberships.length) return [];
+    const familyId = encodeURIComponent(memberships[0].family_id);
+    const rows = await rest("starhopper_weekly_materials?select=id,week_id,title,storage_path,created_at,material_type&family_id=eq." + familyId + "&student_id=eq." + encodeURIComponent(studentId) + "&material_type=in.(question_paper,worksheet)&order=created_at.desc");
+    return Array.isArray(rows) ? rows : [];
+  }
+
+  async function studentPaperUrl(material) {
+    const buckets = { question_paper:"starhopper-question-papers", worksheet:"starhopper-worksheets" };
+    const bucket = buckets[material?.material_type];
+    if (!bucket || !material?.storage_path) throw new Error("This student paper is unavailable.");
+    const session = await ensureValidSession();
+    const response = await fetch(SUPABASE_URL + "/storage/v1/object/sign/" + bucket + "/" + material.storage_path, {
+      method:"POST",
+      headers:{ apikey:SUPABASE_PUBLISHABLE_KEY, Authorization:"Bearer " + session.access_token, "Content-Type":"application/json" },
+      body:JSON.stringify({ expiresIn:3600 })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || "Could not open this paper.");
+    return SUPABASE_URL + "/storage/v1" + data.signedURL;
+  }
+
   global.SupaSync = {
     getCurrentSession: ensureValidSession,
     getCachedSession: loadSession,
@@ -235,6 +316,13 @@
     insertQuestion,
     deleteQuestion,
     insertSession,
-    fetchSessions
+    fetchSessions,
+    fetchLearningCentre,
+    fetchTopicQuestions,
+    completeLearningActivity,
+    recordTopicAttempt,
+    fetchStudentPapers,
+    studentPaperUrl
   };
 })(window);
+

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5ef">
+<title>StarHopper Learning Centre</title>
+<link rel="stylesheet" href="learning.css">
+</head>
+<body>
+<header class="learning-header">
+  <a class="brand" href="index.html">🐼 <span>StarHopper</span></a>
+  <nav aria-label="Learning centre">
+    <a href="index.html">Quiz buddy</a>
+  </nav>
+</header>
+<main class="learning-main">
+  <section class="intro">
+    <p class="eyebrow">LEARN A LITTLE, THEN EXPLAIN IT YOUR WAY</p>
+    <h1>Learning Centre</h1>
+    <p>Read, talk it through, and practise at your own pace. There are no timers or scores here.</p>
+  </section>
+  <p id="learningStatus" class="notice" role="status">Loading your learning plan…</p>
+  <section id="learningContent" class="hidden" aria-live="polite">
+    <div class="plan-summary">
+      <div><span>Student</span><strong id="studentName">—</strong></div>
+      <div><span>Current week</span><strong id="weekLabel">—</strong></div>
+      <div><span>Plan</span><strong id="planState">—</strong></div>
+    </div>
+    <div id="activityList" class="activity-list"></div>
+    <section class="paper-section" aria-labelledby="studentPapersTitle"><h2 id="studentPapersTitle">Question papers & worksheets</h2><p class="muted">Your parent can add papers for this week here.</p><div id="studentPaperList" class="activity-list"></div></section>
+    <section id="lessonPanel" class="lesson-panel hidden" aria-label="Lesson details"></section>
+    <section id="practicePanel" class="practice-panel hidden" aria-label="Independent practice"></section>
+  </section>
+  <section id="signInHelp" class="help-card hidden">
+    <h2>Open your family learning plan</h2>
+    <p>Sign in with the family account from the quiz buddy first, then come back here.</p>
+    <a class="button" href="index.html#cloud">Open quiz buddy</a>
+  </section>
+</main>
+<footer class="learning-footer">Small steps, patient explanations, and room to think.</footer>
+<script src="supabaseClient.js"></script>
+<script type="module" src="learning.js"></script>
+</body>
+</html>
