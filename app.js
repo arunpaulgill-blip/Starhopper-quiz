@@ -879,4 +879,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", init);
+  if (window.location.hash === "#cloud") {
+    document.addEventListener("DOMContentLoaded", () => $("cloudBtn")?.click(), { once: true });
+  }
 })();
+
