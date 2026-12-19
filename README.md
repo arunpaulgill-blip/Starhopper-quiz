@@ -21,7 +21,7 @@ An interactive, zero-pressure clickable quiz web app built for an 8-year-old in 
 
 Lesson text and the Hindi parent guide are entered by the family from uploaded textbook pages. The app does not invent lesson content or generate a final question bank.
 
-The additional centre pages are `family.html` and `learning.html`; their styles and scripts are in `family.css`, `learning.css`, `family.js`, `learning.js`, and `learningRules.mjs`. Database changes are additive migrations under `supabase/migrations/`.
+The additional centre pages are `family.html` and `learning.html`; their styles and scripts are in `family.css`, `learning.css`, `family.js`, `learning.js`, and `learningRules.mjs`. Database changes are additive migrations under `supabase/migrations/`. Chapters, topics, lessons and practice questions are loaded into Supabase directly; see `docs/LESSON_UPLOAD_FORMAT.md` for the exact format.
 
 Run the dependency-free checks with `node smoke-test.mjs`, `node learning-rules.test.mjs` and `node lesson-format.test.mjs`. Lesson words, examples and oral questions are formatted for display by `lessonFormat.mjs`, which accepts plain text or structured entries. The browser end-to-end check uses Playwright, as configured in the existing GitHub Actions workflow.
 

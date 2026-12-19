@@ -277,7 +277,7 @@ function renderTopicQuestion(message = "") {
   const practice = currentPractice;
   const question = practice.questions[practice.index];
   const options = Array.isArray(question.options) ? question.options : [];
-  const input = question.question_type === "multiple_choice" && options.length
+  const input = ["multiple_choice","mcq"].includes(String(question.question_type || "").toLowerCase()) && options.length
     ? `<div class="actions">${options.map((option, i) => `<button class="secondary" data-answer="${esc(option)}">${String.fromCharCode(65+i)}. ${esc(option)}</button>`).join("")}</div>`
     : '<div class="answer-row"><input id="topicAnswer" aria-label="Your answer" autocomplete="off"><button id="submitTopicAnswer">Check answer</button></div>';
   $("practicePanel").innerHTML = `<h2>Try one question</h2><p>Easy step ${practice.difficulty}. Take your time; a hint is fine.</p>

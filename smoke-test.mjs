@@ -18,7 +18,7 @@ if (missing.length) {
 for (const view of ["overview","curriculum","planner","worksheets","submissions","review","progress","settings"]) {
   if (!html.includes('id="view-' + view + '"')) throw new Error("Missing view: " + view);
 }
-for (const id of ["scheduleForm","officialStartDate","examPeriodEnd","pausePlan","progressSummary","topicProgressList","activityHistoryList","questionPaperForm","answerSheetForm","worksheetUploadForm","worksheetUploadWeek","topicPrerequisite","lessonList"]) {
+for (const id of ["scheduleForm","officialStartDate","examPeriodEnd","pausePlan","progressSummary","topicProgressList","activityHistoryList","questionPaperForm","answerSheetForm","worksheetUploadForm","worksheetUploadWeek","lessonList","topicList"]) {
   if (!ids.has(id)) throw new Error("Missing Parent Centre control: " + id);
 }
 if (!/size:A4/.test(css) || !/print-root/.test(css) || !/answer-key/.test(css)) throw new Error("A4 print styles are missing.");
@@ -28,6 +28,7 @@ for (const marker of ["starhopper_weekly_submissions","starhopper_weekly_approva
 if (!learningHtml.includes('id="activityList"') || !learningHtml.includes('type="module"')) throw new Error("Student Learning Centre did not load.");
 if (!learningJs.includes("fetchLearningCentre") || !learningJs.includes("recordTopicAttempt") || !learningJs.includes("fetchStudentPapers")) throw new Error("Student lesson, papers or adaptive practice flow is missing.");
 if (/answer_sheet|starhopper-answer-sheets/.test(learningHtml+learningJs+supabaseClient)) throw new Error("Student code must not request parent answer sheets.");
+if (/id="(chapterForm|topicForm)"/.test(html) || /saveChapter|saveTopic/.test(js)) throw new Error("Chapters and topics are loaded into Supabase directly; the manual forms should stay removed.");
 if (/id="lessonForm"/.test(html) || /saveLesson/.test(js)) throw new Error("The manual lesson builder should stay removed; lessons are loaded into Supabase directly.");
 if (!supabaseClient.includes("material_type=in.(question_paper,worksheet)") || !js.includes("data-reject")) throw new Error("Student paper filter or explicit rejection action is missing.");
 for (const marker of ["starhopper_learning_settings","starhopper_activity_history","starhopper_weekly_materials","starhopper_topic_attempts","starhopper_answer_sheets","starhopper_question_papers"]) {
