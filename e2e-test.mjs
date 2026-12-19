@@ -87,7 +87,19 @@ try{
  if(lessonText.includes("[object Object]"))throw new Error("Student lesson shows [object Object].");
  for(const want of["Squire — A landowner.","Know the author: Anna Sewell wrote Black Beauty.","Who is telling the story?"])if(!lessonText.includes(want))throw new Error("Student lesson is missing: "+want);
  if(lessonText.includes("Black Beauty, the horse."))throw new Error("Student lesson must not show oral question answers.");
+ await page.locator("#startTopicPractice").click();
+ const seen=[];
+ for(let i=0;i<2;i++){
+  await page.waitForSelector("#practicePanel .practice-question strong");
+  const prompt=await page.locator("#practicePanel .practice-question strong").innerText();
+  if(seen.includes(prompt))throw new Error("Practice repeated a question inside one set: "+prompt);
+  seen.push(prompt);
+  if(prompt.includes("9 + 4")){if(!(await page.locator("[data-answer]").count()))throw new Error("mcq question did not show choice buttons.");await page.locator('[data-answer="13"]').click();}
+  else{await page.locator("#topicAnswer").fill("17");await page.locator("#submitTopicAnswer").click();}
+  await page.waitForFunction(p=>!document.querySelector("#practicePanel .practice-question strong")||document.querySelector("#practicePanel .practice-question strong").innerText!==p,prompt);
+ }
+ if(!(await page.locator("#practicePanel").innerText()).includes("Practice set finished"))throw new Error("Practice set did not finish after all questions were used.");
  if(errors.length)throw new Error("Browser runtime errors: "+errors.join(" | "));
- console.log("Browser E2E passed: login, family data load, worksheet generation, A4 print action, separate answer key, weekly mock test, and readable lesson words, examples and oral questions.");
+ console.log("Browser E2E passed: login, family data load, worksheet generation, A4 print action, separate answer key, weekly mock test, readable lesson words, examples and oral questions, and a non-repeating practice set.");
 }finally{await browser.close();server.close();}
 

@@ -166,6 +166,55 @@
     return copy;
   }
 
+  // --- Question rotation ---
+  // Remember which questions were shown recently (per subject) so each round
+  // starts with ones she hasn't seen for a while.
+  const RECENT_KEY = "starhopper_recent_quiz_v1";
+  let lessonQuizQuestions = [];
+  const SUBJECT_KEYS = { english: "english", hindi: "hindi", marathi: "marathi", science: "science", "evs / social studies": "evssst", evs: "evssst", "social studies": "evssst" };
+
+  function loadRecent() {
+    try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "{}"); } catch { return {}; }
+  }
+  function rememberShown(key, questions) {
+    const all = loadRecent();
+    const texts = questions.map((q) => q.question);
+    all[key] = [...texts, ...(all[key] || []).filter((t) => !texts.includes(t))].slice(0, 60);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(all)); } catch {}
+  }
+  function freshestFirst(key, pool, count) {
+    const recent = loadRecent()[key] || [];
+    const rank = (q) => { const i = recent.indexOf(q.question); return i < 0 ? 1e9 : i; };
+    // Unseen questions first (in random order), then the ones seen longest ago.
+    const ordered = shuffle(pool).sort((x, y) => rank(y) - rank(x));
+    return ordered.slice(0, count);
+  }
+  function toQuizQuestion(row) {
+    const options = Array.isArray(row.options) ? row.options.map(String) : [];
+    const answer = options.findIndex((o) => o.trim().toLowerCase() === String(row.expected_answer || "").trim().toLowerCase());
+    if (options.length < 2 || answer < 0) return null;
+    const order = shuffle(options.map((text, i) => ({ text, correct: i === answer })));
+    return {
+      fromLesson: true,
+      subject: SUBJECT_KEYS[String(row.topic?.chapter?.subject?.name || "").toLowerCase()] || null,
+      topic: row.topic?.title || "From your lessons",
+      question: row.prompt,
+      options: order.map((o) => o.text),
+      answer: order.findIndex((o) => o.correct),
+      hint: row.hint || "",
+      explanation: row.explanation || ""
+    };
+  }
+  async function loadLessonQuizQuestions() {
+    if (!window.SupaSync || !window.SupaSync.fetchLessonQuizQuestions) return;
+    try {
+      const rows = await window.SupaSync.fetchLessonQuizQuestions();
+      lessonQuizQuestions = rows.map(toQuizQuestion).filter((q) => q && q.subject);
+    } catch (err) {
+      console.warn("StarHopper could not load lesson questions:", err);
+    }
+  }
+
   function startQuiz(mode, key) {
     let questions = [];
     let label = "";
@@ -181,15 +230,16 @@
           openModal("parentModal");
           return;
         }
-        questions = shuffle(state.customQuestions).slice(0, state.roundSize);
+        questions = freshestFirst("custom", state.customQuestions, state.roundSize);
       } else {
         const bank = (window.QUIZ_BANK[key] || []).slice();
         const customForSubj = state.customQuestions.filter((q) => q.subject === key);
-        const combined = shuffle([...customForSubj, ...bank]);
-        questions = combined.slice(0, state.roundSize);
+        const fromLessons = lessonQuizQuestions.filter((q) => q.subject === key);
+        questions = freshestFirst(key, [...fromLessons, ...customForSubj, ...bank], state.roundSize);
       }
     }
 
+    if (mode !== "math") rememberShown(key, questions);
     currentRound = {
       mode,
       key,
@@ -418,7 +468,11 @@
 
     $("summaryBuddy").textContent = state.buddy;
     $("summaryTitle").textContent = `Awesome Effort!`;
-    $("summarySubtitle").textContent = `${state.buddyName} is proud of how calmly you solved ${currentRound.label}!`;
+    const mathLevel = currentRound.mode === "math" ? Number(currentRound.key) : 0;
+    const allFirstTry = currentRound.firstTryWins === currentRound.questions.length;
+    const levelTip = mathLevel && mathLevel < 3 && allFirstTry ? ` You got every one first try. Ready to try Math Level ${mathLevel + 1}?`
+      : mathLevel === 3 && allFirstTry ? " You got every one first try. Try the daily warm-up in the Learning Centre for even harder steps." : "";
+    $("summarySubtitle").textContent = `${state.buddyName} is proud of how calmly you solved ${currentRound.label}!${levelTip}`;
     $("statFirstTry").textContent = currentRound.firstTryWins;
     $("statWithClue").textContent = currentRound.solvedWithClue;
     $("statStars").textContent = `+${earnedStars} ⭐`;
@@ -563,6 +617,7 @@
         explanation: q.explanation
       }));
 
+      await loadLessonQuizQuestions();
       saveState();
       renderHeaderAndHome();
       if (!$("parentModal").classList.contains("hidden")) renderCustomList();

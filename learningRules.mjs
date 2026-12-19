@@ -31,8 +31,9 @@ export function dateForStudyDay(weekStart, dayNumber) {
   return formatDateOnly(new Date(start.getTime() + (dayNumber - 1) * 86400000));
 }
 
-export function nextAdaptiveState(current = {}, isCorrect, hintUsed = false) {
-  const level = Math.min(3, Math.max(1, Number(current.difficulty) || 1));
+export function nextAdaptiveState(current = {}, isCorrect, hintUsed = false, maxLevel = 3) {
+  const top = Math.max(1, Number(maxLevel) || 3);
+  const level = Math.min(top, Math.max(1, Number(current.difficulty) || 1));
   let correctStreak = Math.max(0, Number(current.correctStreak) || 0);
   let incorrectStreak = Math.max(0, Number(current.incorrectStreak) || 0);
   let needsRevision = Boolean(current.needsRevision);
@@ -46,7 +47,7 @@ export function nextAdaptiveState(current = {}, isCorrect, hintUsed = false) {
     correctStreak += 1;
     incorrectStreak = 0;
     if (correctStreak >= 2) {
-      const movedUp = level < 3;
+      const movedUp = level < top;
       correctStreak = 0;
       needsRevision = false;
       action = movedUp ? "move_up" : "steady";
@@ -66,4 +67,34 @@ export function nextAdaptiveState(current = {}, isCorrect, hintUsed = false) {
 
   const difficulty = action === "move_up" ? level + 1 : action === "move_down" ? level - 1 : level;
   return { difficulty, correctStreak, incorrectStreak, needsRevision, action };
+}
+
+// Picks the next practice question so a child does not keep seeing the same one.
+// Order of preference: target difficulty, then the nearest easier level, then any level.
+// Within a level: never a question already asked this set, prefer ones not seen recently,
+// and among equals choose at random.
+export function pickPracticeQuestion(questions, difficulty, { askedIds = [], recentIds = [], random = Math.random } = {}) {
+  const asked = new Set(askedIds);
+  const recentRank = new Map(recentIds.map((id, i) => [id, i + 1])); // 1 = most recent
+  const pool = (questions || []).filter((q) => q && !asked.has(q.id));
+  if (!pool.length) return null;
+  const target = Math.max(1, Number(difficulty) || 1);
+  const levels = [...new Set(pool.map((q) => Number(q.difficulty) || 1))];
+  levels.sort((a, b) => {
+    const da = a <= target ? target - a : 100 + a - target;
+    const db = b <= target ? target - b : 100 + b - target;
+    return da - db;
+  });
+  const atLevel = pool.filter((q) => (Number(q.difficulty) || 1) === levels[0]);
+  const fresh = atLevel.filter((q) => !recentRank.has(q.id));
+  let candidates = fresh;
+  if (!candidates.length) {
+    const oldest = Math.max(...atLevel.map((q) => recentRank.get(q.id)));
+    candidates = atLevel.filter((q) => recentRank.get(q.id) === oldest);
+  }
+  return candidates[Math.floor(random() * candidates.length)] || null;
+}
+
+export function rememberRecent(recentIds, id, limit = 20) {
+  return [id, ...(recentIds || []).filter((x) => x !== id)].slice(0, limit);
 }
