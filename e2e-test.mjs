@@ -41,7 +41,7 @@ try{
     starhopper_weekly_plan:[{id:"99999999-9999-4999-8999-999999999999",family_id:family,week_id:week,topic_id:topic,day_of_week:1,activity_type:"lesson",instructions:"Practise adding"}],
     starhopper_question_bank:[
       {id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",family_id:family,topic_id:topic,question_type:"short_answer",prompt:"What is 12 + 5?",options:[],expected_answer:"17",hint:"Count on from 12.",explanation:"12 plus 5 is 17.",difficulty:1,marks:1,active:true},
-      {id:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",family_id:family,topic_id:topic,question_type:"multiple_choice",prompt:"Which is 9 + 4?",options:["12","13","14"],expected_answer:"13",hint:"Add four.",explanation:"9 + 4 = 13.",difficulty:1,marks:1,active:true}
+      {id:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",family_id:family,topic_id:topic,question_type:"mcq",prompt:"Which is 9 + 4?",options:["12","13","14"],expected_answer:"13",hint:"Add four.",explanation:"9 + 4 = 13.",difficulty:1,marks:1,active:true}
     ],
     starhopper_weekly_submissions:[],
     starhopper_topic_performance:[]
@@ -62,6 +62,7 @@ try{
  await page.locator("#worksheetForm button[type=submit]").click();
  await page.waitForSelector("#printPreview:not(.hidden)");
  if(await page.locator("#paperPreview .question").count()!==2)throw new Error("Worksheet did not render all selected questions.");
+ if(await page.locator("#paperPreview .options").count()<1)throw new Error("Questions saved as mcq should print their options.");
  await page.locator("#printWorksheet").click();
  if(await page.evaluate(()=>window.__printCalls)!==1)throw new Error("Worksheet print action did not run.");
  await page.locator("#printAnswers").click();
@@ -70,6 +71,9 @@ try{
  await page.locator("#makeMock").click();
  await page.waitForSelector("#printPreview:not(.hidden)");
  await page.locator('[data-view="curriculum"]').click();
+ const topicText=await page.locator("#topicList").innerText();
+ if(!topicText.includes("2 practice questions")||!topicText.includes("Not practised yet"))throw new Error("Topic understanding summary is missing: "+topicText);
+ if(await page.locator("#chapterForm, #topicForm, #lessonForm").count())throw new Error("Manual curriculum forms should be removed.");
  await page.locator('[data-topic]').first().click();
  const guide=new Promise(resolve=>page.once("dialog",async d=>{const t=d.message();await d.dismiss();resolve(t)}));
  await page.locator('[data-lesson]').first().click();
@@ -83,7 +87,19 @@ try{
  if(lessonText.includes("[object Object]"))throw new Error("Student lesson shows [object Object].");
  for(const want of["Squire — A landowner.","Know the author: Anna Sewell wrote Black Beauty.","Who is telling the story?"])if(!lessonText.includes(want))throw new Error("Student lesson is missing: "+want);
  if(lessonText.includes("Black Beauty, the horse."))throw new Error("Student lesson must not show oral question answers.");
+ await page.locator("#startTopicPractice").click();
+ const seen=[];
+ for(let i=0;i<2;i++){
+  await page.waitForSelector("#practicePanel .practice-question strong");
+  const prompt=await page.locator("#practicePanel .practice-question strong").innerText();
+  if(seen.includes(prompt))throw new Error("Practice repeated a question inside one set: "+prompt);
+  seen.push(prompt);
+  if(prompt.includes("9 + 4")){if(!(await page.locator("[data-answer]").count()))throw new Error("mcq question did not show choice buttons.");await page.locator('[data-answer="13"]').click();}
+  else{await page.locator("#topicAnswer").fill("17");await page.locator("#submitTopicAnswer").click();}
+  await page.waitForFunction(p=>!document.querySelector("#practicePanel .practice-question strong")||document.querySelector("#practicePanel .practice-question strong").innerText!==p,prompt);
+ }
+ if(!(await page.locator("#practicePanel").innerText()).includes("Practice set finished"))throw new Error("Practice set did not finish after all questions were used.");
  if(errors.length)throw new Error("Browser runtime errors: "+errors.join(" | "));
- console.log("Browser E2E passed: login, family data load, worksheet generation, A4 print action, separate answer key, weekly mock test, and readable lesson words, examples and oral questions.");
+ console.log("Browser E2E passed: login, family data load, worksheet generation, A4 print action, separate answer key, weekly mock test, readable lesson words, examples and oral questions, and a non-repeating practice set.");
 }finally{await browser.close();server.close();}
 

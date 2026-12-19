@@ -1,4 +1,5 @@
-import { nextAdaptiveState } from "./learningRules.mjs";
+import { nextAdaptiveState, pickPracticeQuestion, rememberRecent } from "./learningRules.mjs";
+import { makeFreshMathQuestion, MATH_LEVELS, LEVEL_NAMES } from "./mathLadder.mjs";
 import { lessonItems } from "./lessonFormat.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -168,39 +169,18 @@ function getWarmupState() {
 function saveWarmupState(value) {
   try { localStorage.setItem("starhopper_warmup_state", JSON.stringify(value)); } catch {}
 }
-function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
-
-function makeMathQuestion(level) {
-  const operations = level === 1 ? ["addition","subtraction"] : level === 2 ? ["addition","subtraction","multiplication","division"] : ["addition","subtraction","multiplication","division"];
-  const operation = operations[randomInt(0, operations.length - 1)];
-  let a, b, answer, prompt, hint;
-  if (operation === "addition") {
-    a = level === 1 ? randomInt(2, 20) : randomInt(12, level === 2 ? 99 : 300);
-    b = level === 1 ? randomInt(1, 9) : randomInt(5, level === 2 ? 80 : 200);
-    answer = a + b; prompt = `${a} + ${b} = ?`; hint = `Start at ${a} and count on ${b}.`;
-  } else if (operation === "subtraction") {
-    a = level === 1 ? randomInt(8, 20) : randomInt(20, level === 2 ? 99 : 300);
-    b = level === 1 ? randomInt(1, Math.min(a, 9)) : randomInt(5, Math.min(a, level === 2 ? 80 : 200));
-    answer = a - b; prompt = `${a} − ${b} = ?`; hint = `Take away ${b} from ${a}, one step at a time.`;
-  } else if (operation === "multiplication") {
-    const table = level === 2 ? randomInt(2, 5) : randomInt(2, 9);
-    b = randomInt(2, 10); answer = table * b; prompt = `${table} × ${b} = ?`; hint = `Count in ${table}s or split ${b} into smaller groups.`;
-  } else {
-    b = level === 2 ? [2,5,10][randomInt(0,2)] : randomInt(2,9);
-    answer = randomInt(2,10); a = b * answer; prompt = `${a} ÷ ${b} = ?`; hint = `Share ${a} into ${b} equal groups.`;
-  }
-  return { prompt, answer:String(answer), hint, operation };
-}
-
 function startWarmup() {
-  warmup = { state: getWarmupState(), question: null, number: 1, wrongCount: 0, hintUsed: false };
+  warmup = { state: getWarmupState(), question: null, number: 1, wrongCount: 0, hintUsed: false, usedPrompts: [] };
   renderWarmupQuestion();
 }
 
 function renderWarmupQuestion(message = "") {
-  const level = Math.min(3, Math.max(1, Number(warmup.state.difficulty) || 1));
-  warmup.question ||= makeMathQuestion(level);
-  $("practicePanel").innerHTML = `<h2>Maths warm-up · Easy step ${level}</h2>
+  const level = Math.min(MATH_LEVELS, Math.max(1, Number(warmup.state.difficulty) || 1));
+  if (!warmup.question) {
+    warmup.question = makeFreshMathQuestion(level, warmup.usedPrompts);
+    warmup.usedPrompts.push(warmup.question.prompt);
+  }
+  $("practicePanel").innerHTML = `<h2>Maths warm-up · Step ${level} of ${MATH_LEVELS}</h2><p class="muted">${esc(LEVEL_NAMES[level])}</p>
     <p>Question ${warmup.number} of 5. No timer. Think it through at your pace.</p>
     <div class="practice-question"><strong>${esc(warmup.question.prompt)}</strong></div>
     <div class="answer-row"><input id="warmupAnswer" inputmode="numeric" aria-label="Your answer" autocomplete="off"><button id="submitWarmup">Check answer</button></div>
@@ -220,14 +200,14 @@ async function submitWarmup() {
   if (!correct) {
     warmup.wrongCount += 1;
     if (warmup.wrongCount === 1) {
-      const firstMiss = nextAdaptiveState(warmup.state, false, false);
+      const firstMiss = nextAdaptiveState(warmup.state, false, false, MATH_LEVELS);
       warmup.state = { difficulty:firstMiss.difficulty, correctStreak:firstMiss.correctStreak, incorrectStreak:firstMiss.incorrectStreak, needsRevision:firstMiss.needsRevision };
       warmup.hintUsed = true;
       $("warmupFeedback").textContent = "That’s okay. Here’s a hint: " + warmup.question.hint + " Try this one again.";
       return;
     }
   }
-  const adaptive = nextAdaptiveState(warmup.state, correct, warmup.hintUsed);
+  const adaptive = nextAdaptiveState(warmup.state, correct, warmup.hintUsed, MATH_LEVELS);
   warmup.state = { difficulty:adaptive.difficulty, correctStreak:adaptive.correctStreak, incorrectStreak:adaptive.incorrectStreak, needsRevision:adaptive.needsRevision };
   saveWarmupState(warmup.state);
   if (correct) {
@@ -251,21 +231,42 @@ async function submitWarmup() {
   renderWarmupQuestion(text);
 }
 
+const PRACTICE_SET_SIZE = 5;
+const recentKey = (topicId) => "starhopper_recent_questions_" + topicId;
+function getRecentQuestions(topicId) {
+  try { return JSON.parse(localStorage.getItem(recentKey(topicId)) || "[]"); } catch { return []; }
+}
+function saveRecentQuestion(topicId, questionId) {
+  try { localStorage.setItem(recentKey(topicId), JSON.stringify(rememberRecent(getRecentQuestions(topicId), questionId))); } catch {}
+}
+function nextPracticeQuestion(practice) {
+  const question = pickPracticeQuestion(practice.questions, practice.difficulty, { askedIds: practice.askedIds, recentIds: getRecentQuestions(practice.topicId) });
+  if (!question) return false;
+  practice.index = practice.questions.indexOf(question);
+  practice.askedIds.push(question.id);
+  saveRecentQuestion(practice.topicId, question.id);
+  practice.wrongCount = 0;
+  practice.hintUsed = false;
+  return true;
+}
+function finishPracticeSet(practice, note = "") {
+  currentPractice = null;
+  const levelNote = practice.difficulty > practice.startDifficulty ? `You moved up from step ${practice.startDifficulty} to step ${practice.difficulty}.` : `You practised at step ${practice.difficulty}.`;
+  $("practicePanel").innerHTML = `<h2>Practice set finished</h2><p class="notice">${esc(note)} You answered ${practice.independent} of ${practice.askedIds.length} on your own. ${esc(levelNote)} Next time you will get a fresh set.</p>`;
+}
+
 async function startTopicPractice(topicId) {
   try {
     const performance = model.performance.find((x) => x.topic_id === topicId) || {};
-    let difficulty = Number(performance.current_difficulty) || 1;
-    let questions = await window.SupaSync.fetchTopicQuestions(topicId);
-    questions = questions.filter((q) => q.active);
-    const question = questions.find((q) => Number(q.difficulty) === difficulty)
-      || questions.filter((q) => Number(q.difficulty) < difficulty).at(-1)
-      || questions.find((q) => Number(q.difficulty) === 1);
-    if (!question) {
+    const difficulty = Number(performance.current_difficulty) || 1;
+    const questions = (await window.SupaSync.fetchTopicQuestions(topicId)).filter((q) => q.active);
+    currentPractice = { topicId, difficulty, startDifficulty: difficulty, questions, index: 0, askedIds: [], independent: 0, wrongCount: 0, hintUsed: false };
+    if (!nextPracticeQuestion(currentPractice)) {
+      currentPractice = null;
       $("practicePanel").innerHTML = '<h2>Practice together</h2><p>Your parent can add a few questions from the textbook before you practise them here.</p>';
       $("practicePanel").classList.remove("hidden");
       return;
     }
-    currentPractice = { topicId, difficulty, questions, index:Math.max(0,questions.indexOf(question)), wrongCount:0, hintUsed:false };
     renderTopicQuestion();
   } catch (error) {
     $("practicePanel").innerHTML = `<p class="notice">${esc(error.message)}</p>`;
@@ -277,10 +278,10 @@ function renderTopicQuestion(message = "") {
   const practice = currentPractice;
   const question = practice.questions[practice.index];
   const options = Array.isArray(question.options) ? question.options : [];
-  const input = question.question_type === "multiple_choice" && options.length
+  const input = ["multiple_choice","mcq"].includes(String(question.question_type || "").toLowerCase()) && options.length
     ? `<div class="actions">${options.map((option, i) => `<button class="secondary" data-answer="${esc(option)}">${String.fromCharCode(65+i)}. ${esc(option)}</button>`).join("")}</div>`
     : '<div class="answer-row"><input id="topicAnswer" aria-label="Your answer" autocomplete="off"><button id="submitTopicAnswer">Check answer</button></div>';
-  $("practicePanel").innerHTML = `<h2>Try one question</h2><p>Easy step ${practice.difficulty}. Take your time; a hint is fine.</p>
+  $("practicePanel").innerHTML = `<h2>Question ${practice.askedIds.length} of ${Math.min(PRACTICE_SET_SIZE, practice.questions.length)}</h2><p>Step ${practice.difficulty}. Take your time; a hint is fine.</p>
     <div class="practice-question"><strong>${esc(question.prompt)}</strong>${input}</div>
     <p id="topicFeedback" class="notice">${esc(message || "Work it out in your head or on paper.")}</p>
     <div class="actions"><button id="topicHint" class="secondary">Show a hint</button></div>`;
@@ -312,14 +313,15 @@ async function submitTopicAnswer(value) {
       }
     }
     if (correct) {
-      currentPractice = null;
+      if (!practice.hintUsed) practice.independent += 1;
       const newDifficulty = Number(result?.difficulty || previousDifficulty);
-      const message = newDifficulty > previousDifficulty ? "Two independent answers correct. Moving up one gentle step."
+      practice.difficulty = newDifficulty;
+      const message = newDifficulty > previousDifficulty ? "Two answers right on your own. Moving up one step: this one is a little harder."
         : practice.hintUsed ? "You got it with a hint. That is learning; this answer won’t count as independent mastery."
-        : "Good thinking. Keep practising at this step.";
-      $("practicePanel").innerHTML = `<h2>${correct ? "You worked it out" : "Let’s take a smaller step"}</h2><p class="notice">${esc(message)}</p>`;
+        : "Good thinking. Here is another one.";
       model = await window.SupaSync.fetchLearningCentre();
-      return;
+      if (practice.askedIds.length >= PRACTICE_SET_SIZE || !nextPracticeQuestion(practice)) return finishPracticeSet(practice, message);
+      return renderTopicQuestion(message);
     }
     practice.difficulty = Number(result?.difficulty || Math.max(1,practice.difficulty-1));
     const topic = model.topics.find((x) => x.id === practice.topicId);
@@ -331,15 +333,9 @@ async function submitTopicAnswer(value) {
       model = await window.SupaSync.fetchLearningCentre();
       return;
     }
-    practice.wrongCount = 0;
-    practice.hintUsed = false;
-    const nextIndex = practice.questions.findIndex((q,i)=>i!==practice.index&&Number(q.difficulty)===practice.difficulty);
-    const fallbackIndex = practice.questions.findIndex((q)=>Number(q.difficulty)<=practice.difficulty);
-    if(nextIndex<0&&fallbackIndex<0){$("practicePanel").innerHTML='<h2>Let’s pause here</h2><p class="notice">There are no easier questions in this topic yet. Ask your parent to review the earlier lesson with you.</p>';model=await window.SupaSync.fetchLearningCentre();return}
-    practice.index = nextIndex>=0?nextIndex:fallbackIndex;
-    const response = "It’s okay to miss one. We’ve moved to an easier question. Take your time.";
-    renderTopicQuestion(response);
     model = await window.SupaSync.fetchLearningCentre();
+    if (practice.askedIds.length >= PRACTICE_SET_SIZE || !nextPracticeQuestion(practice)) return finishPracticeSet(practice, "It’s okay to miss some. Each try helps you learn.");
+    renderTopicQuestion("It’s okay to miss one. Here is a different question to try. Take your time.");
   } catch (error) {
     $("topicFeedback").textContent = error.message || "Could not save this practice. Try again.";
   }

@@ -260,6 +260,13 @@
     return Array.isArray(rows) ? rows : [];
   }
 
+  // Multiple-choice questions from the family's uploaded lessons, with the subject name,
+  // so the Quiz Buddy can mix them into subject rounds.
+  async function fetchLessonQuizQuestions() {
+    const rows = await rest("starhopper_question_bank?select=id,question_type,prompt,options,expected_answer,hint,explanation,difficulty,topic:starhopper_topics(title,chapter:starhopper_chapters(subject:starhopper_subjects(name)))&active=eq.true&question_type=in.(multiple_choice,mcq)");
+    return Array.isArray(rows) ? rows : [];
+  }
+
   async function completeLearningActivity(planItemId, childReflection = "") {
     return rest("rpc/starhopper_complete_activity", {
       method: "POST",
@@ -319,6 +326,7 @@
     fetchSessions,
     fetchLearningCentre,
     fetchTopicQuestions,
+    fetchLessonQuizQuestions,
     completeLearningActivity,
     recordTopicAttempt,
     fetchStudentPapers,

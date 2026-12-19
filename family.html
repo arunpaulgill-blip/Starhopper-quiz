@@ -54,7 +54,7 @@
     </section>
     <section id="view-curriculum" class="view">
       <div class="section-heading"><div><p class="eyebrow">LEARN · UNDERSTAND · RECALL</p><h2>Lessons & curriculum</h2><p class="muted">Keep the textbook as the source of truth. Lesson content is loaded topic by topic.</p></div></div>
-      <div class="two-col"><article class="panel"><h3>Curriculum structure</h3><div class="form-grid"><label>Subject<select id="subjectSelect"></select></label><label>Chapter<select id="chapterSelect"></select></label></div><div id="topicList" class="item-list"></div><form id="chapterForm" class="inline-form"><input id="chapterTitle" placeholder="New chapter title" required><button class="primary" type="submit">Add chapter</button></form><form id="topicForm" class="inline-form"><input id="topicTitle" placeholder="New topic / concept" required><label>Optional prerequisite<select id="topicPrerequisite"><option value="">No prerequisite</option></select></label><button class="secondary" type="submit">Add topic</button></form></article>
+      <div class="two-col"><article class="panel"><h3>Curriculum structure</h3><div class="form-grid"><label>Subject<select id="subjectSelect"></select></label><label>Chapter<select id="chapterSelect"></select></label></div><div id="topicList" class="item-list"></div><p class="small muted">Chapters and topics are loaded together with each lesson. Every topic keeps its own practice questions and tracks whether the lesson has been understood.</p></article>
       <article class="panel"><h3>Saved lessons</h3><p class="small muted">Lessons are added directly to the StarHopper database from the textbook. Choose a topic to see its lessons and open the parent guide.</p><div id="lessonList" class="item-list empty-state">Choose a topic to see its lessons.</div><div class="notice">Please allow thinking time. Never shout, scold, compare or threaten. Do not expect a perfect answer immediately. Break a hard lesson into smaller parts, offer hints, pause if your child is upset, and continue another day if needed.</div></article></div>
     </section>
     <section id="view-planner" class="view">
@@ -85,5 +85,5 @@
   </main>
 </div>
 <div id="printRoot" class="print-root"></div>
-<script src="supabaseClient.js"></script><script type="module" src="family.js?v=nobuilder1"></script>
+<script src="supabaseClient.js?v=rotate1"></script><script type="module" src="family.js?v=rotate1"></script>
 </body></html>
