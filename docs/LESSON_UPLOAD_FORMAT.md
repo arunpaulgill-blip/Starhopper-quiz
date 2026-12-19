@@ -31,6 +31,7 @@ Subject → Chapter → Topic → Lesson (one per topic)
 3. **Every row needs the same `family_id`** as the existing subjects.
 4. **Never update or delete existing rows.** If something is wrong, tell the parent.
 5. Keep the textbook's meaning, words and order. Do not add outside facts.
+6. Her exams use the textbook exercises, so practice must not add extra written-answer work. Only multiple-choice questions may be written beyond the book.
 
 ## 1. Chapter (`starhopper_chapters`)
 
@@ -76,15 +77,27 @@ Plain strings are also accepted in `vocabulary`, `examples` and
 
 ## 4. Practice questions (`starhopper_question_bank`)
 
-These are how the app checks understanding, and the multiple-choice ones also
-feed the Quiz Buddy subject rounds. For each topic aim for:
+These are how the app checks understanding. There are two kinds, with
+different rules:
 
-- **at least 12 `multiple_choice` questions** (4 at each difficulty 1, 2 and 3),
-  each with 4 options, so the Quiz Buddy has plenty to rotate through, and
-- **6 or more `short_answer` questions** (2 at each difficulty) for recall in
-  the Learning Centre.
+**A. Textbook exercise questions: copy, never invent.**
+Short answers, one-sentence answers, fill in the blanks, true or false and
+match the pairs must come **only from the textbook's own exercises** for this
+lesson, worded as the book words them, with the book's answer. Do not write
+extra ones, and do not add questions from outside the textbook. If the book
+has 5 such questions, upload 5. There is no minimum.
 
-Only `multiple_choice` questions appear in the Quiz Buddy.
+- Short answer / one-sentence answer → `short_answer`
+- Fill in the blanks → `short_answer`, with the blank written as `____` in `prompt`
+- True or false → `true_false`, with `expected_answer` `True` or `False`
+- Match the pairs → one `multiple_choice` row per pair: the left item is the
+  `prompt`, and the `options` are the right-hand items from the same exercise
+
+**B. Multiple-choice questions: the more the better.**
+These may be written from the lesson content (its text, vocabulary and
+examples only, nothing from outside the lesson). Aim for **at least 12 per
+topic** (about 4 at each difficulty 1, 2 and 3), each with 4 options. They feed
+the Quiz Buddy subject rounds and the Learning Centre practice sets.
 
 | column | value |
 |---|---|
@@ -114,4 +127,4 @@ from starhopper_topics t join starhopper_chapters c on c.id = t.chapter_id
 order by c.display_order, t.display_order;
 ```
 
-Every topic should show `lessons = 1` and `questions >= 18`, with at least 12 of them `multiple_choice`.
+Every topic should show `lessons = 1`, at least 12 `multiple_choice` questions, and exactly as many other questions as the textbook exercises have.
