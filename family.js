@@ -1,4 +1,5 @@
 import { availableStudyWeeks, studyWeekRange, dateForStudyDay } from "./learningRules.mjs";
+import { formatLessonText } from "./lessonFormat.mjs";
 
 (() => {
   "use strict";
@@ -8,36 +9,6 @@ import { availableStudyWeeks, studyWeekRange, dateForStudyDay } from "./learning
   const KEY="sb_publishable_Wy1eosnJpVzCI91ptpu0fA_CoRsYoWC";
   const SUPPORTIVE_GUIDE_HI="पहले पाठ को छोटे हिस्सों में समझाएँ, मुख्य शब्दों और विचारों पर ध्यान दें, फिर बच्चे से अपने शब्दों में बताने को कहें। लिखित उत्तर से पहले उसे बोलकर सोचने दें और ज़रूरत पर छोटा संकेत दें। सोचने का समय दें; तुरंत सही या परिपूर्ण उत्तर पर ज़ोर न दें। चिल्लाएँ, डाँटें, तुलना या धमकी न दें। कठिन लगे तो हिस्सों में बाँटें; बच्चा परेशान हो तो विराम लें और अगले दिन जारी करें। लक्ष्य समझ, भरोसा और स्वतंत्र रूप से अपने शब्द कहना है।";
   const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const formatLessonText = value => {
-    if (value == null) return "";
-    if (Array.isArray(value)) {
-      const items = value.map(formatLessonText).filter(Boolean);
-      const hasStructuredEntry = value.some(item => item !== null && typeof item === "object");
-      return items.join(hasStructuredEntry ? "\n\n" : "\n");
-    }
-    if (typeof value === "object") {
-      return Object.entries(value)
-        .filter(([, entry]) => entry != null && entry !== "")
-        .map(([key, entry]) => {
-          const label = key
-            .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-            .replace(/[_-]+/g, " ")
-            .replace(/\s+/g, " ")
-            .trim()
-            .replace(/\b(en|eng)\b/gi, "English")
-            .replace(/\b(hi|hin)\b/gi, "Hindi")
-            .replace(/\b\w/g, character => character.toUpperCase()) || "Detail";
-          const text = formatLessonText(entry);
-          if (!text) return "";
-          return entry !== null && typeof entry === "object"
-            ? label + ":\n" + text.split("\n").map(line => "  " + line).join("\n")
-            : label + ": " + text;
-        })
-        .filter(Boolean)
-        .join("\n");
-    }
-    return String(value);
-  };
   const today = () => {const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
   const monday = d => {const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x.toISOString().slice(0,10)};
   const plusDays = (s,n) => {const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
