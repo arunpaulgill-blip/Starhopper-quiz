@@ -1,4 +1,5 @@
 import { nextAdaptiveState } from "./learningRules.mjs";
+import { lessonItems } from "./lessonFormat.mjs";
 
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -117,7 +118,8 @@ async function startActivity(id) {
 }
 
 function list(values, fallback = "Not added yet.") {
-  const items = Array.isArray(values) ? values : [];
+  // Students see questions only; answers stay in the parent guide.
+  const items = lessonItems(values, { showAnswers: false });
   return items.length ? `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted">${fallback}</p>`;
 }
 

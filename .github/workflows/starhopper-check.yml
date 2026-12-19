@@ -19,12 +19,16 @@ jobs:
           node --check app.js
           node --check supabaseClient.js
           node --check family.js
+          node --check learning.js
+          node --check lessonFormat.mjs
       - name: Install browser test runner
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Run browser end-to-end tests
         run: node e2e-test.mjs
+      - name: Check lesson display formatting
+        run: node lesson-format.test.mjs
       - name: Check portal DOM wiring and print requirements
         run: node smoke-test.mjs
       - name: Check required app files and printable worksheet support

@@ -23,7 +23,7 @@ Lesson text and the Hindi parent guide are entered by the family from uploaded t
 
 The additional centre pages are `family.html` and `learning.html`; their styles and scripts are in `family.css`, `learning.css`, `family.js`, `learning.js`, and `learningRules.mjs`. Database changes are additive migrations under `supabase/migrations/`.
 
-Run the dependency-free checks with `node smoke-test.mjs` and `node learning-rules.test.mjs`. The browser end-to-end check uses Playwright, as configured in the existing GitHub Actions workflow.
+Run the dependency-free checks with `node smoke-test.mjs`, `node learning-rules.test.mjs` and `node lesson-format.test.mjs`. Lesson words, examples and oral questions are formatted for display by `lessonFormat.mjs`, which accepts plain text or structured entries. The browser end-to-end check uses Playwright, as configured in the existing GitHub Actions workflow.
 
 ## Host on GitHub Pages (Free)
 1. Create a new repository on GitHub (for example, `starhopper-quiz`).

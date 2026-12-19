@@ -36,7 +36,7 @@ try{
     starhopper_subjects:[{id:subject,family_id:family,name:"Mathematics",display_order:0}],
     starhopper_chapters:[{id:chapter,family_id:family,subject_id:subject,title:"Numbers",display_order:0}],
     starhopper_topics:[{id:topic,family_id:family,chapter_id:chapter,title:"Addition",learning_objective:"Add numbers",display_order:0}],
-    starhopper_lessons:[],
+    starhopper_lessons:[{id:"cccccccc-cccc-4ccc-8ccc-cccccccccccc",family_id:family,topic_id:topic,title:"Fire in the Stables",learning_objective:"Retell the story",explanation_en:"Story",explanation_hi:"Kahani",vocabulary:[{word:"Squire",meaning:"A landowner.",hindi:"Ameer aadmi."},{word:"poem",meaning_en:"Writing with rhythm",meaning_hi:"कविता"},"stall"],examples:[{title:"Know the author",text:"Anna Sewell wrote Black Beauty."},{title:"Poem imagery",description:"Memory and imagination."}],oral_questions:[{question:"Who is telling the story?",answer:"Black Beauty, the horse."},"What should we keep in our head?"],independent_practice:"Retell it.",parent_guidance:"Go slowly.",source_pages:[]}],
     starhopper_learning_weeks:[{id:week,family_id:family,student_id:student,week_number:1,starts_on:"2026-12-14",ends_on:"2026-12-19",status:"planned"}],
     starhopper_weekly_plan:[{id:"99999999-9999-4999-8999-999999999999",family_id:family,week_id:week,topic_id:topic,day_of_week:1,activity_type:"lesson",instructions:"Practise adding"}],
     starhopper_question_bank:[
@@ -69,7 +69,21 @@ try{
  await page.locator('[data-view="planner"]').click();
  await page.locator("#makeMock").click();
  await page.waitForSelector("#printPreview:not(.hidden)");
+ await page.locator('[data-view="curriculum"]').click();
+ await page.locator('[data-topic]').first().click();
+ const guide=new Promise(resolve=>page.once("dialog",async d=>{const t=d.message();await d.dismiss();resolve(t)}));
+ await page.locator('[data-lesson]').first().click();
+ const guideText=await guide;
+ if(guideText.includes("[object Object]"))throw new Error("Parent lesson guide shows [object Object].");
+ for(const want of["Squire — A landowner. (Hindi: Ameer aadmi.)","poem — Writing with rhythm (Hindi: कविता)","• stall","Know the author: Anna Sewell wrote Black Beauty.","Poem imagery: Memory and imagination.","Who is telling the story? → Answer: Black Beauty, the horse.","What should we keep in our head?"])if(!guideText.includes(want))throw new Error("Parent lesson guide is missing: "+want);
+ await page.goto("http://127.0.0.1:4173/learning.html");
+ await page.locator('[data-start]').first().click();
+ await page.waitForSelector("#lessonPanel:not(.hidden)");
+ const lessonText=await page.locator("#lessonPanel").innerText();
+ if(lessonText.includes("[object Object]"))throw new Error("Student lesson shows [object Object].");
+ for(const want of["Squire — A landowner.","Know the author: Anna Sewell wrote Black Beauty.","Who is telling the story?"])if(!lessonText.includes(want))throw new Error("Student lesson is missing: "+want);
+ if(lessonText.includes("Black Beauty, the horse."))throw new Error("Student lesson must not show oral question answers.");
  if(errors.length)throw new Error("Browser runtime errors: "+errors.join(" | "));
- console.log("Browser E2E passed: login, family data load, worksheet generation, A4 print action, separate answer key, and weekly mock test.");
+ console.log("Browser E2E passed: login, family data load, worksheet generation, A4 print action, separate answer key, weekly mock test, and readable lesson words, examples and oral questions.");
 }finally{await browser.close();server.close();}
 
