@@ -76,8 +76,15 @@ Plain strings are also accepted in `vocabulary`, `examples` and
 
 ## 4. Practice questions (`starhopper_question_bank`)
 
-These are how the app checks understanding. Aim for **at least 6 per topic:
-2 at difficulty 1, 2 at difficulty 2 and 2 at difficulty 3**.
+These are how the app checks understanding, and the multiple-choice ones also
+feed the Quiz Buddy subject rounds. For each topic aim for:
+
+- **at least 12 `multiple_choice` questions** (4 at each difficulty 1, 2 and 3),
+  each with 4 options, so the Quiz Buddy has plenty to rotate through, and
+- **6 or more `short_answer` questions** (2 at each difficulty) for recall in
+  the Learning Centre.
+
+Only `multiple_choice` questions appear in the Quiz Buddy.
 
 | column | value |
 |---|---|
@@ -107,4 +114,4 @@ from starhopper_topics t join starhopper_chapters c on c.id = t.chapter_id
 order by c.display_order, t.display_order;
 ```
 
-Every topic should show `lessons = 1` and `questions >= 6`.
+Every topic should show `lessons = 1` and `questions >= 18`, with at least 12 of them `multiple_choice`.
